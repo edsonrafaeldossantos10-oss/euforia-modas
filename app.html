@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Euforia">
+<meta name="theme-color" content="#F5EEE8">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="Sistema da loja Euforia Modas: vendas, estoque, condicional, fichas e caixa.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Euforia Modas · Sistema da loja</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="Sistema de gestão de loja de roupas em tons de vinho e bege: venda no balcão com leitor de código, estoque com fotos, condicional, fichas de crediário, caixa do dia e pedidos da loja virtual. App de PDV para celular.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/cormorant-garamond@5/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/montserrat@5/index.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<style>
+:root{
+  /* Paleta Vinho + Nude Elegante — 60% bege, 30% vinho, 10% rosé */
+  --bege:#F5EEE8; --vinho:#722F37; --vinho-d:#5A232A; --rose:#C49A9A; --rose-s:#F0E2E0; --taupe:#8A7A72; --ink:#222222;
+  --surface:#FFFDFB; --line:#E7DBD3; --line2:#F0E8E2; --muted:#6B5F59;
+  --ok:#3E7558; --ok-s:#E4EFE7; --bad:#A3362F; --bad-s:#F7E1DE; --info:#46607E; --info-s:#E3E9F0; --warn:#87601E; --warn-s:#F4E9D5;
+  --r:14px; --r-s:10px;
+  --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif;
+  --sans:"Montserrat Variable",Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --sab:env(safe-area-inset-bottom,0px); --sat:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:var(--sans);background:var(--bege);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100dvh}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.i{flex:none;display:inline-block;vertical-align:middle}
+.num{font-variant-numeric:tabular-nums}
+/* ---------- estrutura ---------- */
+.side{width:236px;background:var(--vinho);color:#F3E6E3;display:flex;flex-direction:column;position:fixed;inset:0 auto 0 0;z-index:20}
+.brand{padding:26px 22px 20px}
+.brand .n{font-family:var(--serif);font-size:32px;font-weight:600;line-height:1;color:#fff;letter-spacing:.3px}
+.brand .s{font-size:10.5px;letter-spacing:3.2px;color:var(--rose);text-transform:uppercase;margin-top:6px}
+.nav{padding:6px 12px;flex:1;overflow:auto}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;color:#EBD9D6;padding:11px 12px;border-radius:var(--r-s);cursor:pointer;text-align:left;font-size:14.5px;font-weight:500;margin-bottom:2px;transition:background .15s}
+.nav button.on{background:var(--bege);color:var(--vinho);font-weight:600}
+.nav .badge{margin-left:auto}
+.side .foot{padding:14px 22px calc(14px + var(--sab));font-size:11px;color:#D7B9B6;border-top:1px solid rgba(255,255,255,.1)}
+.main{margin-left:236px;padding:28px 32px 96px;max-width:1320px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap}
+h1{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1.05;margin:0;color:var(--vinho);letter-spacing:.2px}
+.sub{color:var(--muted);font-size:13.5px;margin-top:6px}
+h3{font-size:12px;margin:0 0 14px;text-transform:uppercase;letter-spacing:1.2px;color:var(--taupe);font-weight:600;display:flex;align-items:center;gap:8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.grid{display:grid;gap:16px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g-venda{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.g-caixa{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.kpi .l{font-size:11.5px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.kpi .v{font-size:27px;font-weight:600;margin-top:8px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+.kpi .d{font-size:12.5px;color:var(--muted);margin-top:4px}
+.kpi.dest{background:var(--vinho);border-color:var(--vinho);color:#fff}
+.kpi.dest .l,.kpi.dest .d{color:#E9CFCB}
+/* ---------- botões e campos ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--vinho);color:#fff;border:1px solid var(--vinho);border-radius:var(--r-s);padding:10px 18px;cursor:pointer;font-weight:600;font-size:14.5px;white-space:nowrap;transition:background .15s,transform .1s,border-color .15s;text-decoration:none}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.soft{background:var(--rose-s);color:var(--vinho);border-color:var(--rose-s)}
+.btn.red{background:var(--surface);color:var(--bad);border-color:#E6C2BD}
+.btn.ok{background:var(--ok);border-color:var(--ok)}
+.btn.sm{min-height:36px;padding:6px 12px;font-size:13px;border-radius:9px}
+.btn.icon{padding:0;width:44px}
+.btn.sm.icon{width:36px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+@media (hover:hover){.btn:hover{background:var(--vinho-d);border-color:var(--vinho-d)}.btn.ghost:hover,.btn.red:hover{background:var(--bege);border-color:var(--rose)}.btn.soft:hover{background:#EAD3D0}.btn.ok:hover{background:#33644A}.nav button:not(.on):hover{background:rgba(255,255,255,.08)}}
+input,select,textarea{width:100%;min-height:46px;padding:11px 13px;border:1px solid var(--line);border-radius:var(--r-s);background:#fff;font-size:16px}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--vinho)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--rose);outline-offset:0;border-color:var(--rose)}
+button:focus-visible{outline:2px solid var(--rose);outline-offset:2px}
+label{font-size:12.5px;color:var(--muted);display:block;margin:0 0 6px;font-weight:600}
+.row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.row>*{flex:1;min-width:120px}
+.row>.auto{flex:0 0 auto;min-width:0}
+/* ---------- tabelas e listas ---------- */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--taupe);padding:10px;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:600;background:var(--surface);position:sticky;top:0;z-index:1}
+td{padding:10px;border-bottom:1px solid var(--line2);vertical-align:middle}
+.r{text-align:right}.c{text-align:center}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-disp{background:var(--ok-s);color:var(--ok)}.t-vend{background:#EFEAE6;color:var(--muted)}.t-cond{background:var(--rose-s);color:var(--vinho)}
+.f-D{background:var(--ok-s);color:var(--ok)}.f-C{background:var(--info-s);color:var(--info)}.f-F{background:var(--warn-s);color:var(--warn)}.f-P{background:var(--rose-s);color:var(--vinho)}
+.badge{background:var(--rose);color:#fff;border-radius:999px;font-size:11px;font-weight:700;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;font-size:13.5px;letter-spacing:.3px}
+.scroll{overflow:auto;max-height:64vh;-webkit-overflow-scrolling:touch}
+.empty{color:var(--muted);text-align:center;padding:28px 12px;font-size:14px}
+.li{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line2);gap:12px}
+.li:last-child{border:0}
+.muted{color:var(--muted)}.small{font-size:12.5px}.neg{color:var(--bad)}.pos{color:var(--ok)}
+.mt{margin-top:16px}.mb{margin-bottom:16px}
+.warn{background:var(--warn-s);color:var(--warn);border-radius:var(--r-s);padding:11px 14px;font-size:13.5px;display:flex;gap:10px;align-items:flex-start}
+.note{background:var(--rose-s);color:var(--vinho-d);border-radius:var(--r-s);padding:12px 14px;font-size:13.5px}
+.thumb{width:44px;height:55px;border-radius:8px;background:var(--rose-s);overflow:hidden;flex:none;display:flex;align-items:center;justify-content:center}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb .arte{width:88%;height:88%}
+.pay{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pay button{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 6px;cursor:pointer;font-weight:600;font-size:13.5px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:72px;color:var(--ink);transition:border-color .15s,background .15s}
+.pay button .i{color:var(--taupe)}
+.pay button.on{border-color:var(--vinho);background:var(--rose-s);color:var(--vinho)}
+.pay button.on .i{color:var(--vinho)}
+.total{font-size:36px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.5px;color:var(--vinho)}
+.scan{font-size:20px;padding:14px 16px;font-family:ui-monospace,Menlo,Consolas,monospace;text-transform:uppercase;letter-spacing:1px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:13px;font-weight:500;min-height:38px}
+.chip.on{background:var(--vinho);color:#fff;border-color:var(--vinho)}
+.bar{height:6px;background:var(--line2);border-radius:9px;overflow:hidden;margin-top:6px}
+.bar>i{display:block;height:100%;background:var(--rose)}
+.hello{display:flex;align-items:center;gap:6px;color:var(--taupe);font-size:12px;text-transform:uppercase;letter-spacing:1.4px;font-weight:600;margin-bottom:6px}
+/* lista de peças (celular) */
+.plist{display:none}
+.pi{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line2)}
+.pi .tx{flex:1;min-width:0}
+.pi .tx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* vitrine (fotos) */
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.vcard{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vcard .ph{aspect-ratio:4/5;background:var(--rose-s);display:flex;align-items:center;justify-content:center;position:relative}
+.vcard .ph img{width:100%;height:100%;object-fit:cover}
+.vcard .ph .arte{width:70%;height:80%}
+.vcard .bd{padding:10px 12px}
+.vcard .bd b{font-size:13.5px;display:block;line-height:1.3}
+.fotobtn{position:absolute;right:8px;bottom:8px;background:rgba(255,253,251,.95);border:1px solid var(--line);border-radius:999px;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;font-size:12.5px;font-weight:600;color:var(--vinho);cursor:pointer}
+.fotobtn input{display:none}
+/* ---------- modal / folha ---------- */
+.ov{position:fixed;inset:0;background:rgba(34,20,22,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px;overscroll-behavior:contain}
+.ov.on{display:flex}
+.modal{background:var(--surface);border-radius:18px;max-width:580px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:24px;-webkit-overflow-scrolling:touch}
+.modal h2{margin:0 0 16px;font-family:var(--serif);font-size:26px;font-weight:600;color:var(--vinho);line-height:1.1}
+.modal .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;flex-wrap:wrap}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:13px 20px;border-radius:12px;z-index:60;display:none;font-weight:500;font-size:14px;box-shadow:0 8px 28px rgba(0,0,0,.2);max-width:calc(100vw - 32px);text-align:center}
+.toast.on{display:block}
+.mob-nav,.mob-top{display:none}
+.fotobox{display:flex;gap:14px;align-items:center}
+.fotobox .ph{width:96px;height:120px;border-radius:12px;background:var(--rose-s);overflow:hidden;display:flex;align-items:center;justify-content:center;flex:none}
+.fotobox .ph img{width:100%;height:100%;object-fit:cover}
+.fotobox .ph .arte{width:80%;height:85%}
+.filebtn{position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.sheet a,.sheet button.it{display:flex;align-items:center;gap:14px;width:100%;padding:14px 4px;background:none;border:0;border-bottom:1px solid var(--line2);font-size:16px;font-weight:500;color:var(--ink);text-decoration:none;cursor:pointer;text-align:left}
+.sheet .i{color:var(--vinho)}
+/* etiquetas */
+#printArea{display:none}
+@media print{
+  body *{visibility:hidden}
+  #printArea,#printArea *{visibility:visible}
+  #printArea{display:block;position:absolute;left:0;top:0;width:100%}
+  .lbl{width:50mm;height:30mm;border:1px dashed #ccc;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;margin:1mm;page-break-inside:avoid;font-family:Arial}
+  .lbl .ln{font-size:9pt;font-weight:bold}.lbl .lp{font-size:11pt;font-weight:bold}.lbl svg{width:44mm;height:12mm}
+}
+/* tela de acesso */
+#gate{display:none}
+body.gate .side,body.gate .mob-nav,body.gate .main{display:none}
+body.gate #gate{display:flex;min-height:100dvh;align-items:center;justify-content:center;padding:calc(24px + var(--sat)) 20px calc(24px + var(--sab));background:var(--vinho)}
+.gbox{width:100%;max-width:420px;background:var(--surface);border-radius:22px;padding:34px 28px;box-shadow:0 30px 70px rgba(40,10,15,.35)}
+.gbrand{text-align:center;margin-bottom:26px}
+.gbrand .n{font-family:var(--serif);font-size:44px;font-weight:600;color:var(--vinho);line-height:1}
+.gbrand .s{font-size:10.5px;letter-spacing:3.2px;color:var(--taupe);text-transform:uppercase;margin-top:6px;font-weight:600}
+.gbox h2{font-family:var(--serif);font-size:28px;font-weight:600;color:var(--ink);margin:0 0 6px}
+.gs{color:var(--muted);font-size:14px;margin:0 0 20px}
+.gerr{color:var(--bad);font-size:13.5px;min-height:20px;margin:8px 0 12px}
+.gbox .btn{width:100%;min-height:52px}
+.glink{background:none;border:0;color:var(--vinho);font-weight:600;font-size:14px;margin-top:16px;cursor:pointer;width:100%;min-height:44px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bege);border-radius:12px;padding:4px;margin-bottom:18px}
+.seg button{border:0;background:none;border-radius:9px;min-height:42px;font-weight:600;font-size:14px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--vinho);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.gcode{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:30px;font-weight:700;letter-spacing:3px;text-align:center;background:var(--rose-s);color:var(--vinho-d);border-radius:14px;padding:18px;margin:6px 0 16px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- celular / iPhone ---------- */
+@media (max-width:900px){
+  .side{display:none}
+  .main{margin-left:0;padding:calc(12px + var(--sat)) 16px calc(100px + var(--sab))}
+  .mob-top{display:flex;align-items:center;justify-content:space-between;padding:2px 0 14px}
+  .mob-top .n{font-family:var(--serif);font-size:26px;font-weight:600;color:var(--vinho)}
+  .g4{grid-template-columns:1fr 1fr}.g3,.g2,.g-venda,.g-caixa{grid-template-columns:minmax(0,1fr)}
+  .grid{gap:12px}
+  .card{padding:16px}
+  .kpi .v{font-size:21px}
+  h1{font-size:30px}
+  .top{margin-bottom:16px}
+  .top .btn{flex:1}
+  .mob-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:rgba(255,253,251,.97);border-top:1px solid var(--line);z-index:30;padding:6px 6px calc(6px + var(--sab));justify-content:space-around;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .mob-nav button{background:none;border:0;color:var(--taupe);font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;cursor:pointer;min-width:60px;min-height:50px;position:relative}
+  .mob-nav button.on{color:var(--vinho)}
+  .mob-nav .badge{position:absolute;top:0;right:8px;height:17px;min-width:17px;font-size:10px}
+  .hide-m{display:none!important}
+  .ptable{display:none}
+  .plist{display:block}
+  .pay{grid-template-columns:1fr 1fr}
+  .ov{align-items:flex-end;padding:0}
+  .modal{border-radius:20px 20px 0 0;max-height:92dvh;padding:22px 18px calc(22px + var(--sab))}
+  .modal .acts .btn{flex:1}
+  .toast{bottom:calc(90px + var(--sab))}
+  .vgrid{grid-template-columns:1fr 1fr;gap:10px}
+}
+</style>
+</head>
+<body>
+<aside class="side">
+  <div class="brand"><div class="n" id="brandName">Euforia</div><div class="s">Modas · Sistema</div></div>
+  <nav class="nav" id="nav" aria-label="Menu"></nav>
+  <div class="foot"><button class="btn sm" id="btnSair" style="width:100%;margin-bottom:12px;background:rgba(255,255,255,.1);border-color:transparent" onclick="sair()">Sair</button>Desenvolvido por Edson Santos</div>
+</aside>
+<main class="main" id="main"></main>
+<nav class="mob-nav" id="mobNav" aria-label="Menu"></nav>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div id="printArea"></div>
+<div id="gate"></div>
+<script src="comum.js"></script>
+<script>
+/* ================= HELPERS ================= */
+const peca=c=>S.pecas.find(p=>p.cod===String(c).trim().toUpperCase());
+const cli=id=>S.clientes.find(c=>c.id===id);
+const nomeCli=id=>id?(cli(id)?.nome||'—'):'Cliente balcão';
+const catNome=p=>(S.prefixos.find(x=>x.p===p)||{}).nome||p;
+function proxNum(pref){const n=S.pecas.filter(p=>p.pref===pref).map(p=>p.num);return n.length?Math.max(...n)+1:1}
+function saldoFicha(id){
+  const deb=S.vendas.filter(v=>v.forma==='F'&&v.clienteId===id).reduce((a,v)=>a+v.total,0);
+  const pg=S.pagtos.filter(p=>p.clienteId===id).reduce((a,p)=>a+p.valor,0);
+  return deb-pg;
+}
+const linkLoja=()=>{const u=location.href.split('#')[0].split('?')[0];return u.replace(/[^/]*$/,'')};
+const novosPedidos=()=>S.pedidos.filter(p=>p.status==='novo').length;
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2600)}
+function modal(html){document.getElementById('modal').innerHTML=html;document.getElementById('ov').classList.add('on');document.body.classList.add('lock');
+  const f=document.querySelector('#modal input:not([type=file]):not([type=checkbox]),#modal select');if(f&&matchMedia('(min-width:901px)').matches)setTimeout(()=>f.focus(),50)}
+function closeModal(){document.getElementById('ov').classList.remove('on');document.body.classList.remove('lock')}
+document.getElementById('ov').addEventListener('click',e=>{if(e.target.id==='ov')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function confirmar(msg,fn,txt='Confirmar'){window._cf=fn;modal(`<h2>Confirmar</h2><p>${msg}</p><div class="acts"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="closeModal();window._cf()">${txt}</button></div>`)}
+const cliOptions=(sel,vazio='Cliente balcão (sem nome)')=>`<option value="">${vazio}</option>`+S.clientes.slice().sort((a,b)=>a.nome.localeCompare(b.nome)).map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.nome)}</option>`).join('');
+const tagForma=(f,p)=>`<span class="tag f-${f}">${I(FORMAS[f].i,14)} ${FORMAS[f].n}${p>1?' '+p+'x':''}</span>`;
+const waLink=(tel,txt)=>{let d=soDig(tel);if(d.length<=11)d='55'+d;return 'https://wa.me/'+d+(txt?'?text='+encodeURIComponent(txt):'')};
+
+/* ================= NAV ================= */
+const VIEWS=[['inicio','home','Início'],['venda','bag','Vender'],['pedidos','inbox','Pedidos do site'],['estoque','box','Estoque'],['condicional','shirt','Condicional'],
+  ['fichas','book','Fichas'],['clientes','users','Clientes'],['caixa','wallet','Caixa'],['loja','store','Minha loja'],['config','sliders','Ajustes']];
+const MOB=[['inicio','home','Início'],['venda','bag','Vender'],['estoque','box','Estoque'],['caixa','wallet','Caixa']];
+let view='inicio';
+const VEND=['inicio','venda','pedidos','estoque','condicional','clientes','loja'];
+const pode=v=>papel==='dona'||(papel==='vend'&&VEND.includes(v));
+const ehDona=()=>papel==='dona';
+function nav(v){if(!pode(v))v='inicio';view=v;closeModal();render();window.scrollTo(0,0)}
+function renderNav(){
+  const np=novosPedidos();
+  document.getElementById('nav').innerHTML=VIEWS.filter(v=>pode(v[0])).map(([k,i,n])=>`<button class="${view===k?'on':''}" onclick="nav('${k}')" ${view===k?'aria-current="page"':''}>${I(i,19)}${n}${k==='pedidos'&&np?`<span class="badge">${np}</span>`:''}</button>`).join('');
+  const MB=mobItens();
+  const emMais=!MB.some(m=>m[0]===view);
+  document.getElementById('mobNav').innerHTML=MB.map(([k,i,n])=>`<button class="${view===k?'on':''}" onclick="nav('${k}')">${I(i,22)}${n}</button>`).join('')+
+    `<button class="${emMais?'on':''}" onclick="abrirMais()">${I('more',22)}Mais${np?`<span class="badge">${np}</span>`:''}</button>`;
+  document.getElementById('brandName').textContent=(S.config.loja||'Loja').split(' ')[0];
+}
+function mobItens(){return papel==='vend'?[['inicio','home','Início'],['venda','bag','Vender'],['estoque','box','Estoque'],['condicional','shirt','Condicional']]:MOB}
+function abrirMais(){
+  const np=novosPedidos(),MB=mobItens();
+  modal(`<h2>Mais opções</h2><div class="sheet">${VIEWS.filter(v=>pode(v[0])&&!MB.some(m=>m[0]===v[0])).map(([k,i,n])=>`<button class="it" onclick="nav('${k}')">${I(i,22)}<span style="flex:1">${n}</span>${k==='pedidos'&&np?`<span class="badge">${np}</span>`:''}</button>`).join('')}<button class="it" onclick="sair()">${I('logout',22)}<span style="flex:1">Sair${papel==='vend'?' (vendedora)':''}</span></button></div>`)
+}
+function render(){
+  if(!papel){gate();return}
+  if(!pode(view))view='inicio';
+  renderNav();
+  const mt=`<div class="mob-top"><span class="n">${esc((S.config.loja||'Loja').split(' ')[0])}</span><button class="btn soft sm" onclick="nav('loja')">${I('store',16)} Minha loja</button></div>`;
+  document.getElementById('main').innerHTML=mt+(R[view]||R.inicio)();
+  if(view==='venda'){const i=document.getElementById('scan');if(i&&matchMedia('(min-width:901px)').matches)i.focus()}
+}
+const R={};
+
+/* ================= INÍCIO ================= */
+R.inicio=()=>{
+  if(!ehDona())return inicioVend();
+  const H=hoje();
+  const vh=S.vendas.filter(v=>v.data===H);
+  const tot=vh.reduce((a,v)=>a+v.total,0), pcs=vh.reduce((a,v)=>a+v.itens.length,0);
+  const porF={D:0,C:0,F:0,P:0};vh.forEach(v=>porF[v.forma]+=v.total);
+  const disp=S.pecas.filter(p=>p.status==='disp'), valEst=disp.reduce((a,p)=>a+p.preco,0);
+  const cond=S.pecas.filter(p=>p.status==='cond');
+  const fichas=S.clientes.map(c=>({c,s:saldoFicha(c.id)})).filter(x=>x.s>0.009), aReceber=fichas.reduce((a,x)=>a+x.s,0);
+  const mm=String(new Date().getMonth()+1).padStart(2,'0');
+  const aniv=S.clientes.filter(c=>(c.nasc||'').split('/')[1]===mm).sort((a,b)=>a.nasc.localeCompare(b.nasc));
+  const grupos={};disp.forEach(p=>{const k=catNome(p.pref)+' '+p.tam;grupos[k]=(grupos[k]||0)+1});
+  const baixos=Object.entries(grupos).filter(([k,n])=>n<=S.config.estoqueMin).sort((a,b)=>a[1]-b[1]);
+  const porCat={};disp.forEach(p=>{const k=catNome(p.pref);porCat[k]=(porCat[k]||0)+1});
+  const maxC=Math.max(1,...Object.values(porCat));
+  const h=new Date().getHours(), saud=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  const np=novosPedidos(), semFoto=catalogo(S).filter(m=>m.disp&&!FOTOS[fotoKey(m.ref)]).length;
+  return `
+  <div class="top"><div><div class="hello">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}</div><h1>${saud}, ${esc(S.config.dona||'')}</h1></div>
+  <button class="btn" onclick="nav('venda')">${I('bag',18)} Nova venda</button></div>
+  ${np?`<button class="note mb" style="display:flex;align-items:center;gap:12px;width:100%;border:0;cursor:pointer;text-align:left" onclick="nav('pedidos')">${I('inbox',22)}<span style="flex:1"><b>${np} pedido(s) novo(s) pelo site</b><br><span class="small">Toque para ver e confirmar com a cliente</span></span>${I('arrow',18)}</button>`:''}
+  <div class="grid g4">
+    <div class="card kpi dest"><div class="l">Vendas hoje</div><div class="v">${brl(tot)}</div><div class="d">${vh.length} vendas · ${pcs} peças</div></div>
+    <div class="card kpi"><div class="l">Peças na loja</div><div class="v">${disp.length}</div><div class="d">${brl(valEst)} em preço de venda</div></div>
+    <div class="card kpi"><div class="l">No condicional</div><div class="v">${cond.length}</div><div class="d">peças com clientes</div></div>
+    <div class="card kpi"><div class="l">Fichas a receber</div><div class="v">${brl(aReceber)}</div><div class="d">${fichas.length} clientes</div></div>
+  </div>
+  <div class="grid g3 mt">
+    <div class="card"><h3>Hoje por forma de pagamento</h3>
+      ${Object.keys(FORMAS).map(f=>`<div class="li"><span>${tagForma(f)}</span><b class="num">${brl(porF[f])}</b></div>`).join('')}
+    </div>
+    <div class="card"><h3>${I('alert',15)} Estoque baixo <span style="text-transform:none;letter-spacing:0;font-weight:500">· até ${S.config.estoqueMin} peças</span></h3>
+      ${baixos.length?baixos.slice(0,7).map(([k,n])=>`<div class="li"><span>${esc(k)}</span><span class="tag ${n<=1?'t-cond':'f-F'}">${n} ${n===1?'peça':'peças'}</span></div>`).join(''):'<div class="empty">Nada acabando</div>'}
+    </div>
+    <div class="card"><h3>${I('gift',15)} Aniversariantes do mês</h3>
+      ${aniv.length?aniv.map(c=>`<div class="li"><span>${esc(c.nome)}<br><span class="small muted">${esc(c.tel)}</span></span><span style="display:flex;gap:8px;align-items:center"><b>${esc(c.nasc)}</b>${c.tel?`<a class="btn ghost sm icon" aria-label="Mandar mensagem" href="${waLink(c.tel,'Oi '+c.nome.split(' ')[0]+'! Feliz aniversário! Separei um presente pra você aqui na '+S.config.loja+'.')}" target="_blank" rel="noopener">${I('chat',16)}</a>`:''}</span></div>`).join(''):'<div class="empty">Nenhuma este mês</div>'}
+    </div>
+  </div>
+  <div class="grid g2 mt">
+    <div class="card"><h3>Peças disponíveis por categoria</h3>
+      ${Object.entries(porCat).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<div style="margin:12px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>${esc(k)}</span><b class="num">${n}</b></div><div class="bar"><i style="width:${n/maxC*100}%"></i></div></div>`).join('')}
+    </div>
+    <div class="card"><h3>Últimas vendas</h3>
+      ${S.vendas.slice().reverse().slice(0,7).map(v=>`<div class="li"><span><span class="code">${v.itens.map(i=>i.cod).join(', ')}</span><br><span class="small muted">${esc(nomeCli(v.clienteId))} · ${dbr(v.data)}</span></span><span style="text-align:right"><b class="num">${brl(v.total)}</b><br>${tagForma(v.forma,v.parcelas)}</span></div>`).join('')||'<div class="empty">Sem vendas ainda</div>'}
+    </div>
+  </div>
+  ${semFoto?`<div class="card mt" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span style="color:var(--vinho)">${I('camera',26)}</span><div style="flex:1;min-width:200px"><b>${semFoto} modelos ainda sem foto na loja virtual</b><div class="small muted">Com foto, a cliente compra muito mais pelo site.</div></div><button class="btn soft" onclick="nav('loja')">Colocar fotos</button></div>`:''}`;
+};
+
+function inicioVend(){
+  const disp=S.pecas.filter(p=>p.status==='disp').length, cond=S.pecas.filter(p=>p.status==='cond').length, np=novosPedidos();
+  const grupos={};S.pecas.filter(p=>p.status==='disp').forEach(p=>{const k=catNome(p.pref)+' '+p.tam;grupos[k]=(grupos[k]||0)+1});
+  const baixos=Object.entries(grupos).filter(([k,n])=>n<=S.config.estoqueMin).sort((a,b)=>a[1]-b[1]);
+  const h=new Date().getHours(), saud=h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
+  return `<div class="top"><div><div class="hello">${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}</div><h1>${saud}!</h1><div class="sub">Acesso de vendedora</div></div>
+  <button class="btn" onclick="nav('venda')">${I('bag',18)} Nova venda</button></div>
+  <div class="grid g3">
+    <div class="card kpi dest"><div class="l">Peças na loja</div><div class="v">${disp}</div></div>
+    <div class="card kpi"><div class="l">No condicional</div><div class="v">${cond}</div></div>
+    <button class="card kpi" style="text-align:left;cursor:pointer;font:inherit" onclick="nav('pedidos')"><div class="l">Pedidos do site</div><div class="v">${np}</div><div class="d">novos para confirmar</div></button>
+  </div>
+  <div class="card mt"><h3>${I('alert',15)} Estoque baixo</h3>${baixos.length?baixos.slice(0,8).map(([k,n])=>`<div class="li"><span>${esc(k)}</span><span class="tag ${n<=1?'t-cond':'f-F'}">${n} ${n===1?'peça':'peças'}</span></div>`).join(''):'<div class="empty">Nada acabando</div>'}</div>`;
+}
+
+/* ================= VENDER ================= */
+let cart=[], vForma='D', vCli='', vParc=1, vDesc=0;
+R.venda=()=>{
+  const sub=cart.reduce((a,c)=>a+c.preco,0), tot=Math.max(0,sub-(+vDesc||0));
+  return `
+  <div class="top"><div><h1>Vender</h1><div class="sub">Passe a etiqueta no leitor ou digite o código (ex.: C02, SH35)</div></div></div>
+  <div class="grid g-venda">
+    <div class="card">
+      <div class="row"><div><input id="scan" class="scan" placeholder="Código da peça" autocomplete="off" autocapitalize="characters" enterkeyhint="go" onkeydown="if(event.key==='Enter'){addCart(this.value);this.value=''}"></div>
+      <div class="auto"><button class="btn" onclick="const i=document.getElementById('scan');addCart(i.value);i.value='';i.focus()">${I('plus',18)} Adicionar</button></div></div>
+      <div class="mt">
+      ${cart.length?cart.map((c,i)=>`<div class="pi"><div class="thumb">${midia(c)}</div><div class="tx"><b>${esc(c.desc)}</b><span class="small muted"><span class="code">${c.cod}</span> · ${esc(c.tam)} · ${esc(c.cor)}</span></div><b class="num">${brl(c.preco)}</b><button class="btn ghost sm icon" aria-label="Tirar da venda" onclick="cart.splice(${i},1);render()">${I('x',16)}</button></div>`).join('')
+      :`<div class="empty">${I('scan',34)}<br><br>Nenhuma peça ainda.<br>Experimente digitar <b class="code">C02</b> ou <b class="code">SH35</b>.</div>`}
+      </div>
+    </div>
+    <div class="card">
+      <label>Forma de pagamento</label>
+      <div class="pay">${Object.keys(FORMAS).map(f=>`<button class="${vForma===f?'on':''}" onclick="vForma='${f}';if(vForma!=='C')vParc=1;render()">${I(FORMAS[f].i,22)}${FORMAS[f].n}</button>`).join('')}</div>
+      ${vForma==='C'?`<div class="mt"><label>Parcelas</label><div class="chips">${[1,2,3,4,5,6].map(n=>`<button class="chip ${vParc===n?'on':''}" onclick="vParc=${n};render()">${n}x${n>1&&tot?' '+brl(tot/n):''}</button>`).join('')}</div></div>`:''}
+      <div class="mt"><label for="vcli">Cliente ${vForma==='F'?'<span class="neg">(obrigatório na ficha)</span>':''}</label>
+        <div class="row"><div><select id="vcli" onchange="vCli=this.value;render()">${cliOptions(vCli)}</select></div><div class="auto"><button class="btn ghost" onclick="novoCliente(id=>{vCli=id;render()})">${I('plus',16)} Nova</button></div></div>
+        ${vCli&&saldoFicha(vCli)>0?`<div class="warn mt">${I('alert',18)}<span>${ehDona()?'Esta cliente já deve '+brl(saldoFicha(vCli))+' na ficha.':'Esta cliente tem saldo em aberto na ficha.'}</span></div>`:''}
+      </div>
+      <div class="mt"><label for="vdesc">Desconto (R$)</label><input id="vdesc" type="number" inputmode="decimal" min="0" step="0.01" value="${vDesc||''}" placeholder="0,00" onchange="vDesc=+this.value||0;render()"></div>
+      <div class="mt"><div class="muted small">${cart.length} peça(s)${vDesc?' · desconto '+brl(vDesc):''}</div><div class="total">${brl(tot)}</div></div>
+      <button class="btn mt" style="width:100%;min-height:56px;font-size:16px" ${cart.length?'':'disabled'} onclick="finalizarVenda()">${I('check',20)} Finalizar venda</button>
+    </div>
+  </div>`;
+};
+function addCart(v){
+  v=String(v||'').trim().toUpperCase(); if(!v)return;
+  const p=peca(v);
+  if(!p){toast('Código '+v+' não encontrado');return}
+  if(cart.some(c=>c.cod===p.cod)){toast(p.cod+' já está na venda');return}
+  if(p.status==='vend'){toast(p.cod+' já foi vendida em '+dbr(p.venda));return}
+  if(p.status==='cond'){toast(p.cod+' está no condicional — feche por lá');return}
+  cart.push({...p});render();
+}
+function finalizarVenda(){
+  if(vForma==='F'&&!vCli){toast('Na ficha, escolha a cliente');return}
+  const sub=cart.reduce((a,c)=>a+c.preco,0), tot=Math.max(0,sub-(+vDesc||0));
+  const v={id:uid(),data:hoje(),hora:new Date().toTimeString().slice(0,5),itens:cart.map(c=>({cod:c.cod,desc:c.desc,preco:c.preco})),desconto:+vDesc||0,total:tot,forma:vForma,parcelas:vForma==='C'?vParc:1,clienteId:vCli};
+  S.vendas.push(v);
+  cart.forEach(c=>{const p=peca(c.cod);p.status='vend';p.venda=v.data;p.vendaId=v.id});
+  save();
+  const resumo=`${cart.length} peça(s) · ${brl(tot)} · ${FORMAS[vForma].n}${v.parcelas>1?' '+v.parcelas+'x de '+brl(tot/v.parcelas):''}`;
+  cart=[];vDesc=0;vParc=1;const f=vForma;vForma='D';vCli='';
+  render();
+  modal(`<h2>Venda registrada</h2><p>${resumo}</p><p class="muted small">As peças saíram do estoque e da loja virtual${f==='F'?', e o valor entrou na ficha da cliente':', e o valor entrou no caixa de hoje'}.</p><div class="acts"><button class="btn" onclick="closeModal();document.getElementById('scan')?.focus()">Nova venda</button></div>`);
+}
+
+/* ================= PEDIDOS DO SITE ================= */
+let pdSt='novo';
+R.pedidos=()=>{
+  const l=S.pedidos.filter(p=>p.status===pdSt).slice().reverse();
+  const n=s=>S.pedidos.filter(p=>p.status===s).length;
+  return `
+  <div class="top"><div><h1>Pedidos do site</h1><div class="sub">A cliente monta a sacola na loja virtual e manda pelo WhatsApp. Confirme aqui para baixar do estoque.</div></div>
+  <button class="btn soft" onclick="nav('loja')">${I('store',18)} Ver minha loja</button></div>
+  <div class="chips mb">${[['novo','Novos'],['vendido','Confirmados'],['cancelado','Cancelados']].map(([k,t])=>`<button class="chip ${pdSt===k?'on':''}" onclick="pdSt='${k}';render()">${t} (${n(k)})</button>`).join('')}</div>
+  <div class="grid g2">${l.map(p=>`<div class="card">
+    <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div><b style="font-size:16px">${esc(p.nome)}</b><div class="small muted">${dbr(p.data)} às ${esc(p.hora)} · ${esc(p.tel)}</div></div>${tagForma(p.pag)}</div>
+    <div class="mt">${p.itens.map(i=>{const r=S.pecas.find(x=>modeloKey(x)===i.key)||{pref:'',cor:i.cor,desc:i.desc};const tem=S.pecas.filter(x=>modeloKey(x)===i.key&&x.tam===i.tam&&x.status==='disp').length;
+      return `<div class="pi"><div class="thumb">${midia(r)}</div><div class="tx"><b>${esc(i.desc)}</b><span class="small muted">${esc(i.cor)} · Tam. ${esc(i.tam)} · ${i.qtd}x</span>${p.status==='novo'?`<br><span class="small ${tem>=i.qtd?'pos':'neg'}">${tem>=i.qtd?'Tem na loja':'Sem estoque neste tamanho'}</span>`:''}</div><b class="num">${brl(i.preco*i.qtd)}</b></div>`}).join('')}</div>
+    <div class="li"><span class="muted small">${p.entrega==='entregar'?I('truck',16)+' Entregar: '+esc(p.endereco):I('store',16)+' Vai retirar na loja'}</span><b class="num" style="font-size:18px">${brl(p.total)}</b></div>
+    <div class="row mt">${p.status==='novo'?`<a class="btn ghost auto" href="${waLink(p.tel,'Oi '+p.nome.split(' ')[0]+'! Recebi seu pedido na '+S.config.loja+'.')}" target="_blank" rel="noopener">${I('chat',17)} WhatsApp</a><button class="btn red auto" onclick="cancelarPedido('${p.id}')">Cancelar</button><button class="btn ok" onclick="confirmarPedido('${p.id}')">${I('check',18)} Confirmar venda</button>`:`<span class="small muted">${p.status==='vendido'?'Venda registrada no caixa de '+dbr(p.dataVenda||p.data):'Pedido cancelado'}</span>`}</div>
+  </div>`).join('')||`<div class="card empty" style="grid-column:1/-1">${I('inbox',34)}<br><br>${pdSt==='novo'?'Nenhum pedido novo. Divulgue o link da sua loja!':'Nada aqui ainda.'}</div>`}</div>`;
+};
+function confirmarPedido(id){
+  const p=S.pedidos.find(x=>x.id===id), usar=[];
+  for(const i of p.itens){
+    const pcs=S.pecas.filter(x=>modeloKey(x)===i.key&&x.tam===i.tam&&x.status==='disp'&&!usar.includes(x)).slice(0,i.qtd);
+    if(pcs.length<i.qtd){toast('Falta '+i.desc+' tam. '+i.tam+' no estoque');return}
+    usar.push(...pcs);
+  }
+  confirmar(`Registrar a venda de <b>${usar.length} peça(s)</b> para ${esc(p.nome)} — ${brl(p.total)} no ${FORMAS[p.pag].n}?<br><span class="small muted">Peças: ${usar.map(x=>x.cod).join(', ')}</span>`,()=>{
+    let c=S.clientes.find(x=>soDig(x.tel).slice(-8)===soDig(p.tel).slice(-8));
+    if(!c){c={id:uid(),nome:p.nome,tel:p.tel,nasc:'',obs:'Loja virtual'};S.clientes.push(c)}
+    const v={id:uid(),data:hoje(),hora:new Date().toTimeString().slice(0,5),itens:usar.map(x=>({cod:x.cod,desc:x.desc,preco:x.preco})),desconto:0,total:usar.reduce((a,x)=>a+x.preco,0),forma:p.pag,parcelas:1,clienteId:c.id,origem:'site'};
+    S.vendas.push(v);usar.forEach(x=>{x.status='vend';x.venda=v.data;x.vendaId=v.id});
+    p.status='vendido';p.dataVenda=v.data;save();render();toast('Venda do site registrada');
+  },'Registrar venda');
+}
+function cancelarPedido(id){confirmar('Cancelar este pedido? As peças continuam na loja.',()=>{S.pedidos.find(x=>x.id===id).status='cancelado';save();render()},'Cancelar pedido')}
+
+/* ================= ESTOQUE ================= */
+let eBusca='', eStatus='disp', eCat='', eSel=new Set();
+R.estoque=()=>{
+  const q=norm(eBusca);
+  let l=S.pecas.filter(p=>(!eStatus||p.status===eStatus)&&(!eCat||p.pref===eCat)&&(!q||norm(p.cod+' '+p.desc+' '+p.marca+' '+p.tam+' '+p.cor).includes(q)));
+  l.sort((a,b)=>a.pref.localeCompare(b.pref)||a.num-b.num);
+  const cnt=s=>S.pecas.filter(p=>p.status===s&&(!eCat||p.pref===eCat)).length;
+  const dl=l.filter(p=>p.status==='disp'), custo=dl.reduce((a,p)=>a+p.custo,0), venda=dl.reduce((a,p)=>a+p.preco,0);
+  const sit=p=>p.status==='disp'?'<span class="tag t-disp">Na loja</span>':p.status==='cond'?'<span class="tag t-cond">Condicional</span>':`<span class="tag t-vend">Vendida ${dbr(p.venda).slice(0,5)}</span>`;
+  const todas=l.length&&l.every(p=>eSel.has(p.cod));
+  return `
+  <div class="top"><div><h1>Estoque</h1><div class="sub">Cada código é uma peça. O próximo número de cada letra é criado sozinho.</div></div>
+  <div class="row" style="flex:0 0 auto"><button class="btn ghost auto" ${eSel.size?'':'disabled'} onclick="imprimirEtiquetas()">${I('tag',17)} Etiquetas (${eSel.size})</button><button class="btn auto" onclick="novaPeca()">${I('plus',18)} Cadastrar peças</button></div></div>
+  <div class="grid g4 mb">
+    <div class="card kpi"><div class="l">Disponíveis</div><div class="v">${cnt('disp')}</div></div>
+    <div class="card kpi"><div class="l">Condicional</div><div class="v">${cnt('cond')}</div></div>
+    ${ehDona()?`<div class="card kpi"><div class="l">Custo em estoque</div><div class="v">${brl(custo)}</div><div class="d">filtro atual</div></div>
+    <div class="card kpi"><div class="l">Margem prevista</div><div class="v">${brl(venda-custo)}</div><div class="d">${custo?Math.round((venda-custo)/custo*100)+'% sobre o custo':''}</div></div>`:`<div class="card kpi"><div class="l">Vendidas</div><div class="v">${cnt('vend')}</div></div><div class="card kpi"><div class="l">Em preço de venda</div><div class="v">${brl(venda)}</div><div class="d">filtro atual</div></div>`}
+  </div>
+  <div class="card">
+    <div class="row mb">
+      <div style="flex:2;min-width:200px"><input id="ebusca" type="search" placeholder="Buscar código, nome, marca, tamanho, cor" value="${esc(eBusca)}" oninput="eBusca=this.value;clearTimeout(window._eb);window._eb=setTimeout(()=>{render();const i=document.getElementById('ebusca');i.focus();i.setSelectionRange(99,99)},300)"></div>
+      <div><select onchange="eCat=this.value;render()" aria-label="Categoria"><option value="">Todas as categorias</option>${S.prefixos.map(x=>`<option value="${x.p}" ${eCat===x.p?'selected':''}>${x.p} — ${esc(x.nome)}</option>`).join('')}</select></div>
+    </div>
+    <div class="chips mb">${[['disp','Disponíveis'],['cond','No condicional'],['vend','Vendidas'],['','Todas']].map(([k,n])=>`<button class="chip ${eStatus===k?'on':''}" onclick="eStatus='${k}';render()">${n}</button>`).join('')}
+    ${l.length?`<button class="chip" onclick="${todas?'l_unsel()':'l_sel()'}">${todas?'Desmarcar':'Marcar'} todas (${l.length})</button>`:''}</div>
+    <div class="scroll ptable"><table>
+      <tr><th></th><th></th><th>Código</th><th>Peça</th><th>Marca</th><th>Tam.</th><th>Cor</th>${ehDona()?'<th class="r">Custo</th>':''}<th class="r">Preço</th><th>Situação</th><th></th></tr>
+      ${l.map(p=>`<tr><td><input type="checkbox" aria-label="Marcar ${p.cod}" ${eSel.has(p.cod)?'checked':''} onchange="selP('${p.cod}',this.checked)"></td><td><div class="thumb">${midia(p)}</div></td>
+      <td class="code">${p.cod}</td><td>${esc(p.desc)}${p.site===false?' <span class="small muted">(fora do site)</span>':''}</td><td>${esc(p.marca)}</td><td>${esc(p.tam)}</td><td>${esc(p.cor)}</td>
+      ${ehDona()?`<td class="r num">${brl(p.custo)}</td>`:''}<td class="r num"><b>${brl(p.preco)}</b></td><td>${sit(p)}</td>
+      <td class="r"><button class="btn ghost sm" onclick="editarPeca('${p.cod}')">Editar</button></td></tr>`).join('')}
+    </table></div>
+    <div class="plist">${l.map(p=>`<div class="pi"><input type="checkbox" aria-label="Marcar ${p.cod}" ${eSel.has(p.cod)?'checked':''} onchange="selP('${p.cod}',this.checked)"><div class="thumb">${midia(p)}</div>
+      <div class="tx" onclick="editarPeca('${p.cod}')"><b>${esc(p.desc)}</b><span class="small muted"><span class="code">${p.cod}</span> · ${esc(p.tam)} · ${esc(p.cor)}</span><br>${sit(p)}</div>
+      <b class="num" onclick="editarPeca('${p.cod}')">${brl(p.preco)}</b></div>`).join('')}</div>
+    ${l.length?'':'<div class="empty">Nenhuma peça neste filtro</div>'}
+  </div>`;
+};
+function selP(c,on){on?eSel.add(c):eSel.delete(c);const y=scrollY;render();scrollTo(0,y)}
+function listaFiltro(){const q=norm(eBusca);return S.pecas.filter(p=>(!eStatus||p.status===eStatus)&&(!eCat||p.pref===eCat)&&(!q||norm(p.cod+' '+p.desc+' '+p.marca+' '+p.tam+' '+p.cor).includes(q)))}
+function l_sel(){listaFiltro().forEach(p=>eSel.add(p.cod));render()}
+function l_unsel(){listaFiltro().forEach(p=>eSel.delete(p.cod));render()}
+let novaFoto=null;
+function blocoFoto(p){
+  const f=p?FOTOS[fotoKey(p)]:null;
+  return `<div class="mt"><label>Foto da peça (aparece na loja virtual)</label><div class="fotobox"><div class="ph" id="fp_ph">${f?`<img src="${f}" alt="">`:p?arte(p.pref,p.cor):I('camera',30)}</div>
+  <div><div class="row" style="gap:8px"><span class="btn soft auto filebtn">${I('camera',17)} ${f?'Trocar foto':'Tirar ou escolher foto'}<input type="file" accept="image/*" onchange="lerFoto(this)"></span>
+  ${f?`<button class="btn red auto" onclick="tirarFoto('${p.cod}')">${I('trash',16)}</button>`:''}</div>
+  <p class="small muted" style="margin:8px 0 0">Vale para todos os tamanhos deste modelo e cor.</p></div></div></div>`;
+}
+async function lerFoto(inp){
+  const f=inp.files[0];if(!f)return;
+  try{novaFoto=await comprimirFoto(f);document.getElementById('fp_ph').innerHTML=`<img src="${novaFoto}" alt="">`}catch(e){toast('Não consegui abrir essa foto')}
+}
+function tirarFoto(cod){const p=peca(cod);FotoDB.apagar(fotoKey(p));novaFoto=null;editarPeca(cod);toast('Foto removida')}
+function formPeca(p,lote){
+  return `
+  <div class="row"><div><label for="fp_pref">Categoria (letra do código)</label><select id="fp_pref" ${p?'disabled':''} onchange="document.getElementById('fp_next').textContent=this.value+String(proxNum(this.value)).padStart(2,'0')">${S.prefixos.map(x=>`<option value="${x.p}" ${(p?p.pref:'C')===x.p?'selected':''}>${x.p} — ${esc(x.nome)}</option>`).join('')}</select></div>
+  ${lote?`<div><label for="fp_qtd">Quantidade de peças</label><input id="fp_qtd" type="number" inputmode="numeric" min="1" max="100" value="1"></div>`:''}</div>
+  ${lote?`<p class="small muted">Próximo código: <b class="code" id="fp_next">C${String(proxNum('C')).padStart(2,'0')}</b> — com quantidade maior que 1, os códigos seguem em sequência.</p>`:''}
+  <div class="mt"><label for="fp_desc">Nome da peça</label><input id="fp_desc" value="${esc(p?.desc||'')}" placeholder="Ex.: Calça Jeans Skinny"></div>
+  <div class="row mt"><div><label for="fp_marca">Marca / fornecedor</label><input id="fp_marca" value="${esc(p?.marca||'')}" placeholder="Ex.: Lorsa"></div><div><label for="fp_tam">Tamanho</label><input id="fp_tam" value="${esc(p?.tam||'')}" placeholder="38, M, U" autocapitalize="characters"></div><div><label for="fp_cor">Cor</label><input id="fp_cor" value="${esc(p?.cor||'')}" placeholder="Ex.: Azul"></div></div>
+  <div class="row mt">${ehDona()?`<div><label for="fp_custo">Preço de custo (R$)</label><input id="fp_custo" type="number" inputmode="decimal" step="0.01" value="${p?.custo||''}"></div>`:`<input id="fp_custo" type="hidden" value="${p?.custo||''}">`}<div><label for="fp_preco">Preço de venda (R$)</label><input id="fp_preco" type="number" inputmode="decimal" step="0.01" value="${p?.preco||''}"></div></div>
+  <label class="mt" style="display:flex;gap:10px;align-items:center;font-size:14px;color:var(--ink);font-weight:500"><input id="fp_site" type="checkbox" ${p?.site===false?'':'checked'}> Mostrar na loja virtual</label>
+  ${blocoFoto(p)}`;
+}
+function novaPeca(){novaFoto=null;modal(`<h2>Cadastrar peças</h2>${formPeca(null,true)}<div class="acts"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarNova()">Salvar</button></div>`)}
+function lerForm(){const g=id=>document.getElementById(id);return{desc:g('fp_desc').value.trim(),marca:g('fp_marca').value.trim(),tam:g('fp_tam').value.trim().toUpperCase(),cor:g('fp_cor').value.trim(),custo:+g('fp_custo').value||0,preco:+g('fp_preco').value||0,site:g('fp_site').checked}}
+function salvarNova(){
+  const pref=document.getElementById('fp_pref').value, q=Math.min(100,Math.max(1,+document.getElementById('fp_qtd').value||1)), d=lerForm();
+  if(!d.desc||!d.preco){toast('Preencha o nome e o preço de venda');return}
+  const novos=[];
+  for(let i=0;i<q;i++){const n=proxNum(pref);const p={cod:pref+String(n).padStart(2,'0'),pref,num:n,...d,status:'disp',entrada:hoje(),venda:'',vendaId:'',condId:''};S.pecas.push(p);novos.push(p.cod)}
+  if(novaFoto)FotoDB.salvar(fotoKey(d),novaFoto);novaFoto=null;
+  save();closeModal();novos.forEach(c=>eSel.add(c));eStatus='disp';render();
+  toast(q===1?'Peça '+novos[0]+' cadastrada':q+' peças: '+novos[0]+' a '+novos[novos.length-1]+' (marcadas p/ etiqueta)');
+}
+function editarPeca(cod){
+  const p=peca(cod);novaFoto=null;
+  modal(`<h2>Editar <span class="code" style="font-size:22px">${p.cod}</span></h2>${formPeca(p,false)}
+  <div class="acts"><button class="btn red" style="margin-right:auto" onclick="excluirPeca('${p.cod}')">${I('trash',16)} Excluir</button>
+  ${p.status==='vend'&&!p.vendaId?`<button class="btn ghost" onclick="voltarEstoque('${p.cod}')">Voltar p/ estoque</button>`:''}
+  <button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarEd('${p.cod}')">Salvar</button></div>`)
+}
+function salvarEd(cod){const p=peca(cod),antes=fotoKey(p);Object.assign(p,lerForm());
+  if(novaFoto)FotoDB.salvar(fotoKey(p),novaFoto);else if(antes!==fotoKey(p)&&FOTOS[antes]&&!FOTOS[fotoKey(p)])FotoDB.salvar(fotoKey(p),FOTOS[antes]);
+  novaFoto=null;save();closeModal();render();toast('Peça atualizada')}
+function voltarEstoque(cod){const p=peca(cod);p.status='disp';p.venda='';save();closeModal();render();toast(cod+' voltou para a loja')}
+function excluirPeca(cod){const p=peca(cod);if(p.status!=='disp'){toast('Só dá para excluir peça que está na loja');return}confirmar('Excluir a peça <b>'+cod+'</b>?',()=>{S.pecas=S.pecas.filter(x=>x.cod!==cod);eSel.delete(cod);save();render();toast('Peça excluída')},'Excluir')}
+function imprimirEtiquetas(){
+  const pa=document.getElementById('printArea'), lst=[...eSel].map(peca).filter(Boolean);
+  pa.innerHTML=lst.map(p=>`<div class="lbl"><div class="ln">${esc(S.config.loja)}</div><svg id="bc_${p.cod}"></svg><div class="lp">${p.cod} · ${brl(p.preco)}</div><div style="font-size:7pt">${esc(p.desc)} ${esc(p.tam)}</div></div>`).join('');
+  if(window.JsBarcode){lst.forEach(p=>{try{JsBarcode('#bc_'+p.cod,p.cod,{format:'CODE128',displayValue:false,margin:0,height:40})}catch(e){}})}
+  modal(`<h2>${lst.length} etiqueta(s)</h2><p>Etiqueta de 50 × 30 mm com código de barras, código e preço. O leitor lê o mesmo código que você já usa (ex.: <b class="code">C02</b>).</p>
+  <p class="small muted">Dica: imprima pelo computador ligado à impressora de etiquetas.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;max-height:260px;overflow:auto">${lst.slice(0,12).map(p=>`<div style="border:1px dashed var(--line);border-radius:8px;padding:6px 8px;text-align:center;font-size:11px;background:#fff"><svg class="pv" data-c="${p.cod}"></svg><br><b>${p.cod}</b> · ${brl(p.preco)}</div>`).join('')}</div>
+  <div class="acts"><button class="btn ghost" onclick="closeModal()">Fechar</button><button class="btn" onclick="closeModal();setTimeout(()=>window.print(),150)">Imprimir</button></div>`);
+  if(window.JsBarcode)document.querySelectorAll('svg.pv').forEach(s=>{try{JsBarcode(s,s.dataset.c,{format:'CODE128',displayValue:false,height:30,width:1.4,margin:0})}catch(e){}});
+}
+
+/* ================= CONDICIONAL ================= */
+let cCart=[], cCli='';
+R.condicional=()=>{
+  const abertos=S.conds.filter(c=>!c.fechado).sort((a,b)=>b.data.localeCompare(a.data));
+  const fechados=S.conds.filter(c=>c.fechado).slice(-5).reverse();
+  return `
+  <div class="top"><div><h1>Condicional</h1><div class="sub">A cliente leva para provar. Na volta, marque o que ela devolveu e o que ficou.</div></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Nova saída</h3>
+      <label for="ccli">Cliente</label>
+      <div class="row"><div><select id="ccli" onchange="cCli=this.value">${cliOptions(cCli,'Escolha a cliente…')}</select></div><div class="auto"><button class="btn ghost" onclick="novoCliente(id=>{cCli=id;render()})">${I('plus',16)} Nova</button></div></div>
+      <div class="row mt"><div><input id="cscan" class="scan" placeholder="Código da peça" autocapitalize="characters" enterkeyhint="go" onkeydown="if(event.key==='Enter'){addCond(this.value);this.value=''}"></div><div class="auto"><button class="btn" onclick="const i=document.getElementById('cscan');addCond(i.value);i.value='';i.focus()">Adicionar</button></div></div>
+      <div class="mt">${cCart.map((p,i)=>`<div class="pi"><div class="thumb">${midia(p)}</div><div class="tx"><b>${esc(p.desc)}</b><span class="small muted"><span class="code">${p.cod}</span> · ${esc(p.tam)}</span></div><b class="num">${brl(p.preco)}</b><button class="btn ghost sm icon" aria-label="Tirar" onclick="cCart.splice(${i},1);render()">${I('x',16)}</button></div>`).join('')||'<div class="empty">Adicione as peças que a cliente vai levar</div>'}</div>
+      <button class="btn mt" style="width:100%" ${cCart.length?'':'disabled'} onclick="salvarCond()">Registrar saída (${cCart.length} peças · ${brl(cCart.reduce((a,p)=>a+p.preco,0))})</button>
+    </div>
+    <div class="card"><h3>Em aberto (${abertos.length})</h3>
+      ${abertos.map(c=>{const fora=c.itens.filter(i=>i.st==='fora');const dias=Math.round((new Date(hoje())-new Date(c.data))/864e5);return `<div class="li"><span><b>${esc(nomeCli(c.clienteId))}</b><br><span class="small muted">${dbr(c.data)} · ${dias?dias+' dia(s) fora':'saiu hoje'} · ${fora.length} peça(s): <span class="code">${fora.map(i=>i.cod).join(', ')}</span></span></span><button class="btn sm" onclick="retornoCond('${c.id}')">Retorno</button></div>`}).join('')||'<div class="empty">Nenhum condicional em aberto</div>'}
+      ${fechados.length?`<h3 class="mt">Fechados recentemente</h3>${fechados.map(c=>`<div class="li small"><span>${esc(nomeCli(c.clienteId))} · ${dbr(c.data)}</span><span class="muted">${c.itens.filter(i=>i.st==='comp').length} comprada(s), ${c.itens.filter(i=>i.st==='dev').length} devolvida(s)</span></div>`).join('')}`:''}
+    </div>
+  </div>`;
+};
+function addCond(v){
+  v=String(v||'').trim().toUpperCase();if(!v)return;const p=peca(v);
+  if(!p){toast('Código '+v+' não encontrado');return}
+  if(p.status!=='disp'){toast(p.cod+' não está disponível na loja');return}
+  if(cCart.some(c=>c.cod===p.cod))return;
+  cCart.push({...p});render();setTimeout(()=>document.getElementById('cscan')?.focus(),30);
+}
+function salvarCond(){
+  if(!cCli){toast('Escolha a cliente');return}
+  const c={id:uid(),data:hoje(),clienteId:cCli,fechado:false,itens:cCart.map(p=>({cod:p.cod,st:'fora'}))};
+  S.conds.push(c);cCart.forEach(x=>{const p=peca(x.cod);p.status='cond';p.condId=c.id});
+  save();const n=cCart.length;cCart=[];cCli='';render();toast('Condicional registrado: '+n+' peça(s)');
+}
+function retornoCond(id){
+  const c=S.conds.find(x=>x.id===id), fora=c.itens.filter(i=>i.st==='fora');
+  window._rc={};fora.forEach(i=>window._rc[i.cod]='dev');window._rcForma='D';window._rcParc=1;
+  const draw=()=>{
+    const comp=fora.filter(i=>window._rc[i.cod]==='comp'), tot=comp.reduce((a,i)=>a+peca(i.cod).preco,0);
+    modal(`<h2>Retorno — ${esc(nomeCli(c.clienteId))}</h2><p class="small muted">Marque cada peça: voltou ou ela ficou (comprou).</p>
+    ${fora.map(i=>{const p=peca(i.cod),st=window._rc[i.cod];return `<div class="li" style="flex-wrap:wrap"><span style="display:flex;gap:10px;align-items:center"><div class="thumb">${midia(p)}</div><span><b>${esc(p.desc)}</b> ${esc(p.tam)}<br><span class="small muted"><span class="code">${p.cod}</span> · ${brl(p.preco)}</span></span></span>
+    <span class="chips"><button class="chip ${st==='dev'?'on':''}" onclick="window._rc['${p.cod}']='dev';window._rcDraw()">Devolveu</button><button class="chip ${st==='comp'?'on':''}" onclick="window._rc['${p.cod}']='comp';window._rcDraw()">Ficou</button><button class="chip ${st==='fora'?'on':''}" onclick="window._rc['${p.cod}']='fora';window._rcDraw()">Ainda fora</button></span></div>`}).join('')}
+    ${comp.length?`<div class="mt"><label>Como ela pagou as ${comp.length} peça(s) — ${brl(tot)}</label><div class="pay">${Object.keys(FORMAS).map(f=>`<button class="${window._rcForma===f?'on':''}" onclick="window._rcForma='${f}';window._rcDraw()">${I(FORMAS[f].i,22)}${FORMAS[f].n}</button>`).join('')}</div>
+    ${window._rcForma==='C'?`<div class="chips mt">${[1,2,3,4,5,6].map(n=>`<button class="chip ${window._rcParc===n?'on':''}" onclick="window._rcParc=${n};window._rcDraw()">${n}x</button>`).join('')}</div>`:''}</div>`:''}
+    <div class="acts"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="fecharRetorno('${id}')">Confirmar retorno</button></div>`);
+  };
+  window._rcDraw=draw;draw();
+}
+function fecharRetorno(id){
+  const c=S.conds.find(x=>x.id===id), comp=[];
+  c.itens.forEach(i=>{if(i.st!=='fora')return;const st=window._rc[i.cod], p=peca(i.cod);
+    if(st==='dev'){i.st='dev';p.status='disp';p.condId=''}
+    if(st==='comp'){i.st='comp';comp.push(p)}});
+  if(comp.length){
+    const tot=comp.reduce((a,p)=>a+p.preco,0);
+    const v={id:uid(),data:hoje(),hora:new Date().toTimeString().slice(0,5),itens:comp.map(p=>({cod:p.cod,desc:p.desc,preco:p.preco})),desconto:0,total:tot,forma:window._rcForma,parcelas:window._rcForma==='C'?window._rcParc:1,clienteId:c.clienteId,origem:'condicional'};
+    S.vendas.push(v);comp.forEach(p=>{p.status='vend';p.venda=v.data;p.vendaId=v.id;p.condId=''});
+  }
+  if(c.itens.every(i=>i.st!=='fora'))c.fechado=true;
+  save();closeModal();render();toast(comp.length?'Retorno ok · '+comp.length+' peça(s) vendida(s)':'Retorno registrado');
+}
+
+/* ================= FICHAS ================= */
+R.fichas=()=>{
+  const l=S.clientes.map(c=>({c,s:saldoFicha(c.id)})).filter(x=>x.s>0.009).sort((a,b)=>b.s-a.s);
+  const tot=l.reduce((a,x)=>a+x.s,0), recMes=S.pagtos.filter(p=>p.data.slice(0,7)===hoje().slice(0,7)).reduce((a,p)=>a+p.valor,0);
+  return `
+  <div class="top"><div><h1>Fichas</h1><div class="sub">O que cada cliente levou na ficha e ainda não pagou</div></div></div>
+  <div class="grid g3 mb">
+    <div class="card kpi dest"><div class="l">Total a receber</div><div class="v">${brl(tot)}</div><div class="d">${l.length} clientes</div></div>
+    <div class="card kpi"><div class="l">Recebido no mês</div><div class="v">${brl(recMes)}</div></div>
+    <div class="card kpi"><div class="l">Maior saldo</div><div class="v">${l[0]?brl(l[0].s):'—'}</div><div class="d">${l[0]?esc(l[0].c.nome):''}</div></div>
+  </div>
+  <div class="card">${l.length?l.map(x=>`<div class="li" style="flex-wrap:wrap"><span style="flex:1;min-width:160px"><b>${esc(x.c.nome)}</b><br><span class="small muted">${esc(x.c.tel)}</span></span><b class="neg num" style="font-size:17px">${brl(x.s)}</b>
+  <span class="row" style="flex:0 0 auto;gap:6px">${x.c.tel?`<a class="btn ghost sm icon" aria-label="Lembrar pelo WhatsApp" href="${waLink(x.c.tel,'Oi '+x.c.nome.split(' ')[0]+', tudo bem? Passando para lembrar do saldo de '+brl(x.s)+' na sua ficha da '+S.config.loja+'. Pode pagar no Pix, se preferir.')}" target="_blank" rel="noopener">${I('chat',16)}</a>`:''}<button class="btn ghost sm auto" onclick="extrato('${x.c.id}')">Extrato</button><button class="btn ok sm auto" onclick="receber('${x.c.id}')">Receber</button></span></div>`).join(''):'<div class="empty">Ninguém devendo</div>'}</div>`;
+};
+function receber(id){
+  window._rf='D';
+  const draw=()=>{const val=document.getElementById('rv')?.value;modal(`<h2>Receber de ${esc(nomeCli(id))}</h2><p>Saldo atual: <b class="neg">${brl(saldoFicha(id))}</b></p>
+  <label for="rv">Valor recebido (R$)</label><input id="rv" type="number" inputmode="decimal" step="0.01" value="${val??saldoFicha(id).toFixed(2)}">
+  <div class="mt"><label>Forma</label><div class="pay" style="grid-template-columns:repeat(3,1fr)">${['D','C','P'].map(f=>`<button class="${window._rf===f?'on':''}" onclick="window._rf='${f}';window._rfd()">${I(FORMAS[f].i,22)}${FORMAS[f].n}</button>`).join('')}</div></div>
+  <div class="acts"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn ok" onclick="salvarReceb('${id}')">Registrar pagamento</button></div>`)};
+  window._rfd=draw;draw();
+}
+function salvarReceb(id){const v=+document.getElementById('rv').value;if(!(v>0)){toast('Informe o valor');return}S.pagtos.push({id:uid(),data:hoje(),clienteId:id,valor:v,forma:window._rf});save();closeModal();render();toast('Pagamento de '+brl(v)+' registrado — entrou no caixa')}
+function extrato(id){
+  const mov=[...S.vendas.filter(v=>v.forma==='F'&&v.clienteId===id).map(v=>({d:v.data,t:'Compra: '+v.itens.map(i=>i.cod).join(', '),v:v.total})),
+    ...S.pagtos.filter(p=>p.clienteId===id).map(p=>({d:p.data,t:'Pagamento ('+FORMAS[p.forma].n+')',v:-p.valor}))].sort((a,b)=>a.d.localeCompare(b.d));
+  let s=0;
+  modal(`<h2>Extrato — ${esc(nomeCli(id))}</h2><div style="overflow:auto"><table><tr><th>Data</th><th>Movimento</th><th class="r">Valor</th><th class="r">Saldo</th></tr>
+  ${mov.map(m=>{s+=m.v;return `<tr><td>${dbr(m.d)}</td><td>${esc(m.t)}</td><td class="r num ${m.v<0?'pos':''}">${brl(m.v)}</td><td class="r num"><b>${brl(s)}</b></td></tr>`}).join('')}</table></div>
+  <div class="acts"><button class="btn" onclick="closeModal()">Fechar</button></div>`);
+}
+
+/* ================= CLIENTES ================= */
+let cBusca='';
+R.clientes=()=>{
+  const q=norm(cBusca);
+  const l=S.clientes.filter(c=>!q||norm(c.nome+' '+c.tel).includes(q)).sort((a,b)=>a.nome.localeCompare(b.nome));
+  return `
+  <div class="top"><div><h1>Clientes</h1><div class="sub">${S.clientes.length} cadastradas</div></div><button class="btn" onclick="novoCliente(()=>render())">${I('plus',18)} Nova cliente</button></div>
+  <div class="card"><input id="cbusca" type="search" class="mb" placeholder="Buscar por nome ou telefone" value="${esc(cBusca)}" oninput="cBusca=this.value;clearTimeout(window._cb);window._cb=setTimeout(()=>{render();const i=document.getElementById('cbusca');i.focus();i.setSelectionRange(99,99)},300)">
+  ${l.map(c=>{const comp=S.vendas.filter(v=>v.clienteId===c.id).reduce((a,v)=>a+v.total,0), sf=saldoFicha(c.id);
+    return `<div class="li" style="flex-wrap:wrap"><span style="flex:1;min-width:170px"><b>${esc(c.nome)}</b><br><span class="small muted">${esc(c.tel)}${c.nasc?' · aniversário '+esc(c.nasc):''}${c.obs?' · '+esc(c.obs):''}</span></span>
+    ${ehDona()?`<span class="small r"><span class="muted">Comprou</span> <b class="num">${brl(comp)}</b>${sf>0?`<br><span class="neg">Ficha ${brl(sf)}</span>`:''}</span>`:''}
+    <span class="row" style="flex:0 0 auto;gap:6px">${c.tel?`<a class="btn ghost sm icon" aria-label="WhatsApp" href="${waLink(c.tel)}" target="_blank" rel="noopener">${I('chat',16)}</a>`:''}<button class="btn ghost sm auto" onclick="editarCliente('${c.id}')">Editar</button></span></div>`}).join('')||'<div class="empty">Nenhuma cliente encontrada</div>'}
+  </div>`;
+};
+function formCli(c){return `<label for="fc_nome">Nome</label><input id="fc_nome" value="${esc(c?.nome||'')}" autocomplete="off">
+  <div class="row mt"><div><label for="fc_tel">Telefone / WhatsApp</label><input id="fc_tel" type="tel" inputmode="tel" value="${esc(c?.tel||'')}" placeholder="35 9…"></div><div><label for="fc_nasc">Aniversário (dia/mês)</label><input id="fc_nasc" inputmode="numeric" value="${esc(c?.nasc||'')}" placeholder="15/08"></div></div>
+  <div class="mt"><label for="fc_obs">Como conheceu a loja</label><select id="fc_obs">${['Já é cliente','Indicação','Instagram','Loja virtual','Atendimento','Outro'].map(o=>`<option ${c?.obs===o?'selected':''}>${o}</option>`).join('')}</select></div>`}
+function novoCliente(cb){window._ncb=cb;modal(`<h2>Nova cliente</h2>${formCli()}<div class="acts"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarCli()">Salvar</button></div>`)}
+function salvarCli(id){
+  const g=x=>document.getElementById(x).value.trim();const d={nome:g('fc_nome'),tel:g('fc_tel'),nasc:g('fc_nasc'),obs:g('fc_obs')};
+  if(!d.nome){toast('Informe o nome');return}
+  if(id){Object.assign(cli(id),d);save();closeModal();render();toast('Cliente atualizada');return}
+  const c={id:uid(),...d};S.clientes.push(c);save();closeModal();toast('Cliente cadastrada');(window._ncb||render)(c.id);
+}
+function editarCliente(id){modal(`<h2>Editar cliente</h2>${formCli(cli(id))}<div class="acts"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarCli('${id}')">Salvar</button></div>`)}
+
+/* ================= CAIXA ================= */
+let cxData=null;
+R.caixa=()=>{
+  const d=cxData||hoje();
+  const vs=S.vendas.filter(v=>v.data===d), pg=S.pagtos.filter(p=>p.data===d), ds=S.despesas.filter(x=>x.data===d);
+  const ent={D:0,C:0,P:0};vs.filter(v=>v.forma!=='F').forEach(v=>ent[v.forma]+=v.total);pg.forEach(p=>ent[p.forma]+=p.valor);
+  const totEnt=ent.D+ent.C+ent.P, ficha=vs.filter(v=>v.forma==='F').reduce((a,v)=>a+v.total,0), saidas=ds.reduce((a,x)=>a+x.valor,0);
+  const orig={condicional:'Venda (condicional) ',site:'Venda (site) '};
+  const movs=[...vs.map(v=>({h:v.hora||'',t:(orig[v.origem]||'Venda ')+v.itens.map(i=>i.cod).join(', '),c:nomeCli(v.clienteId),f:v.forma,p:v.parcelas,v:v.total})),
+    ...pg.map(p=>({h:'',t:'Recebimento de ficha',c:nomeCli(p.clienteId),f:p.forma,p:1,v:p.valor})),
+    ...ds.map(x=>({h:'',t:'Saída: '+x.desc,c:'',f:'',p:1,v:-x.valor,id:x.id}))];
+  const m=d.slice(0,7), vm=S.vendas.filter(v=>v.data.slice(0,7)===m);
+  const custoM=vm.reduce((a,v)=>a+v.itens.reduce((b,i)=>b+((peca(i.cod)||{}).custo||0),0),0);
+  const fatM=vm.reduce((a,v)=>a+v.total,0), despM=S.despesas.filter(x=>x.data.slice(0,7)===m).reduce((a,x)=>a+x.valor,0);
+  return `
+  <div class="top"><div><h1>Caixa do dia</h1><div class="sub">Entradas, ficha e saídas — fechamento sem conta de cabeça</div></div>
+  <div class="row" style="flex:0 0 auto"><input type="date" class="auto" style="width:auto" value="${d}" onchange="cxData=this.value;render()" aria-label="Dia"><button class="btn ghost auto" onclick="novaDespesa('${d}')">${I('minus',17)} Lançar saída</button></div></div>
+  <div class="grid g4 mb">
+    <div class="card kpi"><div class="l">Entradas</div><div class="v pos">${brl(totEnt)}</div><div class="d">Dinheiro ${brl(ent.D)} · Cartão ${brl(ent.C)} · Pix ${brl(ent.P)}</div></div>
+    <div class="card kpi"><div class="l">Vendido na ficha</div><div class="v" style="color:var(--warn)">${brl(ficha)}</div><div class="d">a receber depois</div></div>
+    <div class="card kpi"><div class="l">Saídas</div><div class="v neg">${brl(saidas)}</div></div>
+    <div class="card kpi dest"><div class="l">Resultado do dia</div><div class="v">${brl(totEnt-saidas)}</div><div class="d">dinheiro na gaveta: ${brl(ent.D-saidas)}</div></div>
+  </div>
+  <div class="grid g-caixa">
+    <div class="card"><h3>Movimentos de ${dbr(d)}</h3>
+      ${movs.length?movs.map(x=>`<div class="li"><span style="min-width:0"><span>${x.h?'<span class="muted small num">'+x.h+'</span> ':''}${esc(x.t)}</span><br><span class="small muted">${esc(x.c)}</span></span>
+      <span style="text-align:right;display:flex;align-items:center;gap:8px"><span>${x.f?tagForma(x.f,x.p)+'<br>':''}<b class="num ${x.v<0?'neg':''}">${brl(x.v)}</b></span>${x.id?`<button class="btn ghost sm icon" aria-label="Excluir saída" onclick="delDesp('${x.id}')">${I('x',15)}</button>`:''}</span></div>`).join(''):'<div class="empty">Sem movimentos neste dia</div>'}
+    </div>
+    <div class="card"><h3>Resumo do mês</h3>
+      <div class="li"><span>Vendas</span><b class="num">${brl(fatM)}</b></div>
+      <div class="li"><span>Custo das peças vendidas</span><b class="neg num">− ${brl(custoM)}</b></div>
+      <div class="li"><span>Despesas</span><b class="neg num">− ${brl(despM)}</b></div>
+      <div class="li"><span><b>Lucro estimado</b></span><b class="num ${fatM-custoM-despM>=0?'pos':'neg'}" style="font-size:18px">${brl(fatM-custoM-despM)}</b></div>
+      <p class="small muted">Considera o custo cadastrado em cada peça.</p>
+    </div>
+  </div>`;
+};
+function novaDespesa(d){modal(`<h2>Lançar saída</h2><label for="dd">Descrição</label><input id="dd" placeholder="Ex.: Fornecedor Lorsa, aluguel, sacolas"><div class="row mt"><div><label for="dv">Valor (R$)</label><input id="dv" type="number" inputmode="decimal" step="0.01"></div><div><label for="ddt">Data</label><input id="ddt" type="date" value="${d}"></div></div><div class="acts"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarDesp()">Lançar</button></div>`)}
+function salvarDesp(){const t=document.getElementById('dd').value.trim(),v=+document.getElementById('dv').value,d=document.getElementById('ddt').value;if(!t||!(v>0)){toast('Preencha descrição e valor');return}S.despesas.push({id:uid(),data:d,desc:t,valor:v});save();closeModal();render();toast('Saída lançada')}
+function delDesp(id){confirmar('Excluir esta saída?',()=>{S.despesas=S.despesas.filter(x=>x.id!==id);save();render()},'Excluir')}
+
+/* ================= MINHA LOJA (vitrine) ================= */
+let vfFiltro='sem';
+R.loja=()=>{
+  const cat=catalogo(S).filter(m=>m.disp>0);
+  const sem=cat.filter(m=>!FOTOS[fotoKey(m.ref)]);
+  const l=vfFiltro==='sem'?sem:cat;
+  const url=linkLoja();
+  return `
+  <div class="top"><div><h1>Minha loja virtual</h1><div class="sub">O link que você manda para as clientes comprarem pelo celular</div></div>
+  <a class="btn" href="./" target="_blank" rel="noopener">${I('store',18)} Abrir minha loja</a></div>
+  ${!S.config.whats?`<div class="warn mb">${I('alert',18)}<span>Cadastre o seu WhatsApp em <b>Ajustes</b> para os pedidos do site chegarem no seu celular.</span></div>`:''}
+  <div class="card mb">
+    <h3>${I('link',15)} Link da loja</h3>
+    <div class="row"><div style="flex:3;min-width:220px"><input readonly value="${esc(url)}" onclick="this.select()" aria-label="Link da loja"></div>
+    <button class="btn ghost auto" onclick="copiarLink()">Copiar</button><button class="btn soft auto" onclick="compartilharLink()">${I('share',17)} Enviar</button></div>
+    <p class="small muted" style="margin-bottom:0">Coloque esse link na bio do Instagram e no status do WhatsApp. ${cat.length} modelos à venda agora.</p>
+  </div>
+  <div class="card">
+    <h3>${I('camera',15)} Fotos da vitrine</h3>
+    <div class="chips mb"><button class="chip ${vfFiltro==='sem'?'on':''}" onclick="vfFiltro='sem';render()">Sem foto (${sem.length})</button><button class="chip ${vfFiltro==='todos'?'on':''}" onclick="vfFiltro='todos';render()">Todos os modelos (${cat.length})</button></div>
+    <p class="small muted">Tire a foto da peça no cabide ou vestida, com fundo claro e boa luz. Uma foto serve para todos os tamanhos do mesmo modelo e cor.</p>
+    <div class="vgrid">${l.map(m=>`<div class="vcard"><div class="ph">${midia(m.ref)}<label class="fotobtn">${I('camera',15)} ${FOTOS[fotoKey(m.ref)]?'Trocar':'Foto'}<input type="file" accept="image/*" data-k="${esc(fotoKey(m.ref))}" onchange="fotoVitrine(this,this.dataset.k)"></label></div>
+      <div class="bd"><b>${esc(m.desc)}</b><span class="small muted">${esc(m.cor)} · ${Object.keys(m.tams).filter(t=>m.tams[t]).sort(ordTam).join(' · ')}</span><br><b class="num" style="color:var(--vinho)">${brl(m.preco)}</b></div></div>`).join('')||'<div class="empty" style="grid-column:1/-1">Todos os modelos já têm foto</div>'}</div>
+  </div>`;
+};
+async function fotoVitrine(inp,k){const f=inp.files[0];if(!f)return;try{FotoDB.salvar(k,await comprimirFoto(f));const y=scrollY;render();scrollTo(0,y);toast('Foto colocada na loja')}catch(e){toast('Não consegui abrir essa foto')}}
+function copiarLink(){const u=linkLoja();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Link copiado')).catch(()=>{prompt('Copie o link:',u)})}
+function compartilharLink(){const u=linkLoja(),t=`Conheça as novidades da ${S.config.loja}! Escolha suas peças e peça pelo WhatsApp:`;
+  if(navigator.share)navigator.share({title:S.config.loja,text:t,url:u}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(t+' '+u),'_blank')}
+
+/* ================= AJUSTES ================= */
+R.config=()=>`
+  <div class="top"><div><h1>Ajustes</h1><div class="sub">Loja, WhatsApp, letras dos códigos e cópia de segurança</div></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Loja</h3>
+      <div class="row"><div><label for="cf_loja">Nome da loja</label><input id="cf_loja" value="${esc(S.config.loja)}" onchange="S.config.loja=this.value;save();renderNav()"></div>
+      <div><label for="cf_dona">Seu nome</label><input id="cf_dona" value="${esc(S.config.dona)}" onchange="S.config.dona=this.value;save()"></div></div>
+      <div class="row mt"><div><label for="cf_wa">WhatsApp da loja (recebe os pedidos)</label><input id="cf_wa" type="tel" inputmode="tel" value="${esc(S.config.whats)}" placeholder="35 9 9999-9999" onchange="S.config.whats=this.value;save()"></div>
+      <div><label for="cf_ig">Instagram</label><input id="cf_ig" value="${esc(S.config.instagram)}" placeholder="@euforiamodas" autocapitalize="none" onchange="S.config.instagram=this.value.replace(/^@/,'');save()"></div></div>
+      <div class="mt"><label for="cf_cid">Endereço ou cidade (aparece no rodapé da loja)</label><input id="cf_cid" value="${esc(S.config.cidade)}" placeholder="Rua, número — Cidade/MG" onchange="S.config.cidade=this.value;save()"></div>
+      <div class="mt"><label for="cf_ent">Como funciona a entrega</label><input id="cf_ent" value="${esc(S.config.entrega)}" onchange="S.config.entrega=this.value;save()"></div>
+      <div class="row mt"><div><label for="cf_par">Cartão em até (vezes)</label><input id="cf_par" type="number" inputmode="numeric" min="1" max="12" value="${S.config.parcelas}" onchange="S.config.parcelas=Math.max(1,+this.value||1);save()"></div>
+      <div><label for="cf_min">Avisar estoque baixo com até</label><input id="cf_min" type="number" inputmode="numeric" min="0" value="${S.config.estoqueMin}" onchange="S.config.estoqueMin=+this.value||0;save()"></div></div>
+    </div>
+    <div class="card"><h3>${I('lock',15)} Acesso e senhas</h3>
+      <p class="small muted" style="margin-top:0">Só você entra com a senha. A vendedora entra com um PIN e não vê caixa, fichas, custos nem estes ajustes. O app bloqueia depois de 20 minutos parado.</p>
+      <div class="row"><button class="btn ghost auto" onclick="trocarSenha()">Trocar minha senha</button><button class="btn ghost auto" onclick="pinVend()">${ACC&&ACC.pin?'Trocar PIN da vendedora':'Criar PIN da vendedora'}</button>${ACC&&ACC.pin?`<button class="btn red auto" onclick="confirmar('Tirar o acesso da vendedora?',()=>{ACC.pin='';saveAcc();render();toast('Acesso da vendedora removido')},'Tirar acesso')">Tirar acesso da vendedora</button>`:''}</div>
+      <div class="row mt"><button class="btn ghost auto" onclick="novoCodigo()">Gerar novo código de recuperação</button><button class="btn auto" onclick="sair()">${I('logout',17)} Sair</button></div>
+    </div>
+    <div class="card"><h3>Cópia de segurança</h3>
+      <p class="small muted" style="margin-top:0">Nesta versão de teste os dados ficam guardados neste aparelho. Baixe uma cópia toda semana. As fotos vão junto na cópia.</p>
+      <div class="row"><button class="btn ghost auto" onclick="exportar()">${I('download',17)} Baixar cópia</button><label class="btn ghost auto filebtn" style="margin:0;color:var(--ink);font-size:14.5px">${I('upload',17)} Restaurar cópia<input type="file" accept=".json,application/json" onchange="importar(this.files[0])"></label></div>
+      <h3 class="mt">Instalar no iPhone</h3>
+      <p class="small muted" style="margin-top:0">No Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. Use sempre pelo ícone: o iPhone guarda os dados do ícone separados do Safari.</p>
+      <h3 class="mt">Zerar</h3>
+      <div class="row"><button class="btn red auto" onclick="confirmar('Apagar tudo e voltar aos dados de exemplo?',()=>{S=seed();save();cart=[];eSel.clear();nav('inicio');toast('Dados de exemplo restaurados')},'Apagar tudo')">Voltar aos dados de exemplo</button>
+      <button class="btn red auto" onclick="confirmar('Começar com a loja vazia (sem peças, vendas e clientes)? Baixe uma cópia antes.',()=>{const p=S.prefixos,c=S.config;S={config:c,prefixos:p,pecas:[],clientes:[],vendas:[],conds:[],pagtos:[],despesas:[],pedidos:[]};save();nav('inicio');toast('Loja zerada')},'Começar do zero')">Começar do zero</button></div>
+    </div>
+    <div class="card" style="grid-column:1/-1"><h3>Letras dos códigos</h3>
+      <p class="small muted" style="margin-top:0">Do jeito do caderno: a letra diz a categoria e o número segue a sequência (C01, C02… SH34, SH35…).</p>
+      <div style="overflow:auto"><table><tr><th>Letra</th><th>Categoria</th><th class="r">Peças</th><th class="r">Próximo</th></tr>
+      ${S.prefixos.map((x,i)=>`<tr><td class="code">${x.p}</td><td><input value="${esc(x.nome)}" aria-label="Categoria ${x.p}" onchange="S.prefixos[${i}].nome=this.value;save()"></td><td class="r num">${S.pecas.filter(p=>p.pref===x.p).length}</td><td class="r code">${x.p}${String(proxNum(x.p)).padStart(2,'0')}</td></tr>`).join('')}</table></div>
+      <div class="row mt"><div><input id="np_p" placeholder="Letra (ex.: SA)" maxlength="4" autocapitalize="characters"></div><div><input id="np_n" placeholder="Categoria (ex.: Saia)"></div><div class="auto"><button class="btn" onclick="addPref()">Adicionar</button></div></div>
+    </div>
+  </div>`;
+function addPref(){const p=document.getElementById('np_p').value.trim().toUpperCase().replace(/[^A-Z]/g,''),n=document.getElementById('np_n').value.trim();if(!p||!n){toast('Preencha letra e categoria');return}if(S.prefixos.some(x=>x.p===p)){toast('Essa letra já existe');return}S.prefixos.push({p,nome:n});save();render()}
+async function exportar(){
+  const nome='euforia-copia-'+hoje()+'.json', b=new Blob([JSON.stringify({...S,_fotos:FOTOS})],{type:'application/json'});
+  try{const f=new File([b],nome,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nome});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();a.remove();toast('Cópia baixada');
+}
+function importar(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.pecas)throw 0;const fo=d._fotos||{};delete d._fotos;S=d;migrar();Object.entries(fo).forEach(([k,v])=>FotoDB.salvar(k,v));save();nav('inicio');toast('Cópia restaurada')}catch(e){toast('Arquivo inválido')}};r.readAsText(f)}
+
+/* ================= ACESSO (senha da Joseane e PIN da vendedora) ================= */
+const AK='euforia_acesso_v1', SK='euforia_sessao', LOCK_MS=20*60*1000;
+let ACC=null;try{ACC=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){}
+let papel=null;try{const z=JSON.parse(sessionStorage.getItem(SK)||'null');if(z&&ACC&&Date.now()-z.t<LOCK_MS)papel=z.p}catch(e){}
+let gEtapa='login', gTipo='dona', gErr='', gTent=0, gAte=0, gCodigo='';
+const saveAcc=()=>{try{localStorage.setItem(AK,JSON.stringify(ACC))}catch(e){}};
+async function hsh(t,sal){const d=new TextEncoder().encode(sal+'|'+t);
+  try{if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',d);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}
+  let h=5381;for(const c of d)h=((h<<5)+h+c)|0;return 'x'+h}
+const novoCod=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';const r=new Uint32Array(8);try{crypto.getRandomValues(r)}catch(e){r.forEach((_,i)=>r[i]=Math.random()*1e9)}r.forEach(x=>c+=A[x%A.length]);return c.slice(0,4)+'-'+c.slice(4)};
+const normCod=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+function tocar(){if(papel)try{sessionStorage.setItem(SK,JSON.stringify({p:papel,t:Date.now()}))}catch(e){}}
+['pointerdown','keydown'].forEach(e=>document.addEventListener(e,tocar,true));
+function checarInativo(){if(!papel)return;let z=null;try{z=JSON.parse(sessionStorage.getItem(SK)||'null')}catch(e){}if(!z||Date.now()-z.t>LOCK_MS)sair('Bloqueado por falta de uso. Entre de novo.')}
+setInterval(checarInativo,30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checarInativo()});
+function gate(){
+  document.body.classList.add('gate');closeModal();
+  const g=document.getElementById('gate'), n=(S.config.loja||'Loja').split(' ');
+  let h=`<div class="gbox"><div class="gbrand"><div class="n">${esc(n[0])}</div><div class="s">${esc(n.slice(1).join(' ')||'Loja')} · Sistema</div></div>`;
+  if(!ACC){
+    h+=`<h2>Crie a sua senha</h2><p class="gs">Só você vai entrar no sistema da loja. Use pelo menos 6 letras ou números.</p>
+    <label for="g1">Nova senha</label><input id="g1" type="password" autocomplete="new-password">
+    <label for="g2" style="margin-top:14px">Repita a senha</label><input id="g2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')criarSenha()">
+    <div class="gerr" role="alert">${esc(gErr)}</div><button class="btn" onclick="criarSenha()">${I('lock',18)} Criar senha e entrar</button>`;
+  }else if(gEtapa==='codigo'){
+    h+=`<h2>Anote este código</h2><p class="gs">Se um dia esquecer a senha, é com ele que você cria uma nova. Tire um print ou anote no caderno.</p>
+    <div class="gcode">${gCodigo}</div><button class="btn" onclick="gCodigo='';gEtapa='login';papel='dona';tocar();abrirApp()">Anotei, entrar</button>`;
+  }else if(gEtapa==='recuperar'){
+    h+=`<h2>Criar nova senha</h2><p class="gs">Digite o código de recuperação que você anotou ao criar a senha.</p>
+    <label for="g0">Código de recuperação</label><input id="g0" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX">
+    <label for="g1" style="margin-top:14px">Nova senha</label><input id="g1" type="password" autocomplete="new-password">
+    <label for="g2" style="margin-top:14px">Repita a nova senha</label><input id="g2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')recuperar()">
+    <div class="gerr" role="alert">${esc(gErr)}</div><button class="btn" onclick="recuperar()">Salvar nova senha</button>
+    <button class="glink" onclick="gEtapa='login';gErr='';gate()">Voltar</button>`;
+  }else{
+    const v=gTipo==='vend'&&ACC.pin;
+    h+=`${ACC.pin?`<div class="seg"><button class="${!v?'on':''}" onclick="gTipo='dona';gErr='';gate()">${esc(S.config.dona||'Dona')}</button><button class="${v?'on':''}" onclick="gTipo='vend';gErr='';gate()">Vendedora</button></div>`:`<h2>Entrar</h2><p class="gs">Olá, ${esc(S.config.dona||'')}! Digite a sua senha.</p>`}
+    <label for="g1">${v?'PIN da vendedora':'Senha'}</label><input id="g1" type="password" ${v?'inputmode="numeric"':''} autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()">
+    <div class="gerr" role="alert">${esc(gErr)}</div><button class="btn" onclick="entrar()">Entrar</button>
+    ${v?'':`<button class="glink" onclick="gEtapa='recuperar';gErr='';gate()">Esqueci a senha</button>`}`;
+  }
+  g.innerHTML=h+'</div>';
+  if(matchMedia('(min-width:901px)').matches)setTimeout(()=>g.querySelector('input')?.focus(),50);
+}
+async function criarSenha(){
+  const a=document.getElementById('g1').value, b=document.getElementById('g2').value;
+  if(a.length<6){gErr='A senha precisa ter pelo menos 6 caracteres';return gate()}
+  if(a!==b){gErr='As duas senhas não são iguais';return gate()}
+  const sal=uid()+uid(), cod=novoCod();
+  ACC={sal,senha:await hsh(a,sal),pin:'',rec:await hsh(normCod(cod),sal)};saveAcc();
+  gErr='';gCodigo=cod;gEtapa='codigo';gate();
+}
+async function entrar(){
+  if(Date.now()<gAte){gErr='Muitas tentativas. Espere 30 segundos.';return gate()}
+  const t=document.getElementById('g1').value, v=gTipo==='vend'&&ACC.pin, hh=await hsh(t,ACC.sal);
+  if(hh!==(v?ACC.pin:ACC.senha)){gTent++;if(gTent>=5){gAte=Date.now()+30000;gTent=0}gErr=v?'PIN incorreto':'Senha incorreta';gate();return}
+  gTent=0;gErr='';papel=v?'vend':'dona';tocar();abrirApp();
+}
+async function recuperar(){
+  const c=document.getElementById('g0').value, a=document.getElementById('g1').value, b=document.getElementById('g2').value;
+  if(await hsh(normCod(c),ACC.sal)!==ACC.rec){gErr='Código de recuperação incorreto';return gate()}
+  if(a.length<6){gErr='A senha precisa ter pelo menos 6 caracteres';return gate()}
+  if(a!==b){gErr='As duas senhas não são iguais';return gate()}
+  const cod=novoCod();ACC.senha=await hsh(a,ACC.sal);ACC.rec=await hsh(normCod(cod),ACC.sal);saveAcc();
+  gErr='';gCodigo=cod;gEtapa='codigo';gate();
+}
+function abrirApp(){document.body.classList.remove('gate');document.getElementById('gate').innerHTML='';view='inicio';render()}
+function sair(msg){papel=null;try{sessionStorage.removeItem(SK)}catch(e){}cart=[];vCli='';gEtapa='login';gTipo='dona';gErr=msg||'';gate()}
+function trocarSenha(){modal(`<h2>Trocar minha senha</h2><label for="ts0">Senha atual</label><input id="ts0" type="password" autocomplete="current-password">
+  <label for="ts1" class="mt">Nova senha</label><input id="ts1" type="password" autocomplete="new-password"><label for="ts2" class="mt">Repita a nova senha</label><input id="ts2" type="password" autocomplete="new-password">
+  <div class="acts"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarTroca()">Salvar</button></div>`)}
+async function salvarTroca(){const g=i=>document.getElementById(i).value;
+  if(await hsh(g('ts0'),ACC.sal)!==ACC.senha){toast('Senha atual incorreta');return}
+  if(g('ts1').length<6){toast('A nova senha precisa ter 6 caracteres ou mais');return}
+  if(g('ts1')!==g('ts2')){toast('As duas senhas não são iguais');return}
+  ACC.senha=await hsh(g('ts1'),ACC.sal);saveAcc();closeModal();toast('Senha trocada')}
+function pinVend(){modal(`<h2>PIN da vendedora</h2><p class="small muted">De 4 a 6 números. Com ele a vendedora vende, cadastra peças, cuida do condicional e dos pedidos, sem ver caixa, fichas, custos e ajustes.</p>
+  <label for="pv1">Novo PIN</label><input id="pv1" type="password" inputmode="numeric" maxlength="6"><label for="pv2" class="mt">Repita o PIN</label><input id="pv2" type="password" inputmode="numeric" maxlength="6">
+  <div class="acts"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="salvarPin()">Salvar PIN</button></div>`)}
+async function salvarPin(){const a=document.getElementById('pv1').value,b=document.getElementById('pv2').value;
+  if(!/^\d{4,6}$/.test(a)){toast('Use de 4 a 6 números');return}if(a!==b){toast('Os dois PINs não são iguais');return}
+  if(await hsh(a,ACC.sal)===ACC.senha){toast('Use um PIN diferente da sua senha');return}
+  ACC.pin=await hsh(a,ACC.sal);saveAcc();closeModal();render();toast('PIN da vendedora salvo')}
+async function novoCodigo(){const cod=novoCod();ACC.rec=await hsh(normCod(cod),ACC.sal);saveAcc();
+  modal(`<h2>Novo código de recuperação</h2><p class="small muted">O código antigo deixou de valer. Anote este:</p><div class="gcode">${cod}</div><div class="acts"><button class="btn" onclick="closeModal()">Anotei</button></div>`)}
+
+/* ================= START ================= */
+load();render();
+FotoDB.carregar().then(()=>render());
+addEventListener('storage',e=>{if(e.key===KEY&&papel){load();render()}});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+</script>
+</body>
+</html>

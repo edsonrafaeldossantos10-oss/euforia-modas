@@ -1,6 +1,6 @@
 /* Euforia — guarda o app para abrir mesmo sem internet (rede primeiro, cópia se cair) */
-const CACHE='euforia-v2';
-const ARQ=['./','./index.html','./loja.html','./comum.js','./manifest.webmanifest','./icon-180.png','./icon-192.png'];
+const CACHE='euforia-v3';
+const ARQ=['./','./index.html','./app.html','./comum.js','./manifest.webmanifest','./icon-180.png','./icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ARQ)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

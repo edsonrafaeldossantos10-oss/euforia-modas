@@ -1,7 +1,7 @@
 {
   "name": "Euforia Modas — Sistema da loja",
   "short_name": "Euforia",
-  "start_url": "./index.html",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#F5EEE8",
