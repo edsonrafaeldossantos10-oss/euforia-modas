@@ -26,6 +26,7 @@
   --sab:env(safe-area-inset-bottom,0px);
   --wrap:1200px; --pad:24px;
 }
+html,body{overflow-x:clip}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 html,body{margin:0}
@@ -275,7 +276,7 @@ function renderFixos(){
   ].map((s,i)=>`<div><span class="n">0${i+1}</span><b>${s[0]}</b><p>${s[1]}</p></div>`).join('');
   document.getElementById('foot').innerHTML=`<div class="fgrid"><div><span class="logo">${esc(n1)}${rest.length?`<small>${esc(rest.join(' '))}</small>`:''}</span><p style="max-width:340px">${esc(C().entrega)}.</p></div>
     <div style="display:flex;flex-direction:column">${C().whats?`<a href="${waUrl('Oi '+C().dona+'!')}" target="_blank" rel="noopener">${I('chat',18)} ${esc(C().whats)}</a>`:''}${C().instagram?`<a href="https://instagram.com/${esc(C().instagram)}" target="_blank" rel="noopener">${I('insta',18)} @${esc(C().instagram)}</a>`:''}${C().cidade?`<span style="display:inline-flex;gap:8px;align-items:center;min-height:40px">${I('pin',18)} ${esc(C().cidade)}</span>`:''}</div></div>
-    <div class="cred">${esc(C().loja)} · Desenvolvido por Edson Santos</div>`;
+    <div class="cred">${esc(C().loja)} · <a href="privacidade.html" style="color:inherit;text-decoration:underline">Privacidade</a> · Desenvolvido por Edson Santos</div>`;
   const fab=document.getElementById('fab');const tot=bag.reduce((a,b)=>a+b.preco*b.qtd,0);
   fab.style.visibility=qtd?'visible':'hidden';document.body.classList.toggle('tem-sacola',!!qtd);
   fab.innerHTML=`<span style="display:flex;gap:10px;align-items:center">${I('bag',20)} Ver sacola (${qtd})</span><span class="num">${brl(tot)}</span>`;
@@ -352,8 +353,8 @@ function drawSacola(){
   limparBag();
   const el=document.getElementById('sacola'), tot=bag.reduce((a,b)=>a+b.preco*b.qtd,0), qtd=bag.reduce((a,b)=>a+b.qtd,0);
   const hd=t=>`<div class="pnl-hd">${etapa==='dados'?`<button class="ib" aria-label="Voltar" onclick="etapa='sacola';drawSacola()">${I('back',22)}</button>`:''}<h3 style="flex:1${etapa==='dados'?';margin-left:6px':''}">${t}</h3><button class="ib" aria-label="Fechar" onclick="fechar()">${I('x',22)}</button></div>`;
-  if(etapa==='ok'){el.innerHTML=hd('Pedido')+`<div class="pnl-bd"><div class="ok"><div class="c">${I('check',30)}</div><h4>Quase lá!</h4><p class="muted" style="color:var(--muted)">Abrimos o WhatsApp com o seu pedido pronto. <b>Toque em enviar</b> para a ${esc(C().dona)} receber. Ela confirma o tamanho, o pagamento e a entrega com você.</p>
-    <button class="btn line" onclick="abrirWa(window._ultimo)">${I('chat',18)} Abrir o WhatsApp de novo</button></div></div><div class="pnl-ft"><button class="btn full" onclick="fechar()">Continuar vendo as peças</button></div>`;return}
+  if(etapa==='ok'){el.innerHTML=hd('Pedido')+`<div class="pnl-bd"><div class="ok"><div class="c">${I('check',30)}</div><h4>${window._registrado?'Pedido recebido':'Quase lá!'}</h4><p class="muted" style="color:var(--muted)">${window._registrado?`O pedido já está com a loja. <b>Mande também pelo WhatsApp</b> para a ${esc(C().dona)} ver na hora.`:`Abra o WhatsApp com o seu pedido pronto e <b>toque em enviar</b> para a ${esc(C().dona)} receber.`} Ela confirma o tamanho, o pagamento e a entrega com você.</p>
+    <button class="btn line" onclick="abrirWa(window._ultimo)">${I('chat',18)} Abrir o WhatsApp</button></div></div><div class="pnl-ft"><button class="btn full" onclick="fechar()">Continuar vendo as peças</button></div>`;return}
   if(!bag.length){el.innerHTML=hd('Sacola')+`<div class="pnl-bd"><div class="ok"><div class="c">${I('bag',28)}</div><h4>Sua sacola está vazia</h4><p style="color:var(--muted)">Escolha uma peça e o tamanho para começar.</p></div></div><div class="pnl-ft"><button class="btn full" onclick="fechar();document.getElementById('pecas').scrollIntoView()">Ver as peças</button></div>`;return}
   if(etapa==='sacola'){
     el.innerHTML=hd(`Sacola (${qtd})`)+`<div class="pnl-bd">${bag.map((b,i)=>{const r=S.pecas.find(p=>modeloKey(p)===b.key)||{pref:'',cor:b.cor,desc:b.desc};const max=disponivel(b.key,b.tam);
@@ -370,12 +371,12 @@ function drawSacola(){
     <div class="f"><label>Como quer receber</label><div class="opt two"><button class="${ck.entrega==='retirar'?'on':''}" onclick="ck.entrega='retirar';drawSacola()">${I('store',17)} Retirar na loja</button><button class="${ck.entrega==='entregar'?'on':''}" onclick="ck.entrega='entregar';drawSacola()">${I('truck',17)} Receber em casa</button></div></div>
     ${ck.entrega==='entregar'?`<div class="f"><label for="ck_end">Endereço para entrega</label><input id="ck_end" autocomplete="street-address" placeholder="Rua, número, bairro" value="${esc(ck.endereco)}" oninput="ck.endereco=this.value"><div class="err" id="e_end"></div></div>`:''}
     <div class="f"><label>Como prefere pagar</label><div class="opt">${['P','C','D'].map(f=>`<button class="${ck.pag===f?'on':''}" onclick="ck.pag='${f}';drawSacola()">${I(FORMAS[f].i,17)} ${FORMAS[f].n}</button>`).join('')}</div></div>
-    <p style="font-size:13px;color:var(--muted);margin-top:16px">Nada é cobrado agora. A ${esc(C().dona)} confirma o pedido e o pagamento com você pelo WhatsApp.</p>
+    <p style="font-size:13px;color:var(--muted);margin-top:16px">Nada é cobrado agora. A ${esc(C().dona)} confirma o pedido e o pagamento com você pelo WhatsApp. Seus dados são usados só para este pedido. <a href="privacidade.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Privacidade</a></p>
   </div>
-  <div class="pnl-ft"><div class="tot"><span>${qtd} peça(s)</span><b class="num">${brl(tot)}</b></div><button class="btn full" onclick="enviar()">${I('chat',19)} Enviar pedido pelo WhatsApp</button></div>`;
+  <div class="pnl-ft"><div class="tot"><span>${qtd} peça(s)</span><b class="num">${brl(tot)}</b></div><button class="btn full" id="btEnviar" onclick="enviar()">${I('chat',19)} Enviar pedido pelo WhatsApp</button></div>`;
 }
 function mudaQ(i,d){bag[i].qtd+=d;if(bag[i].qtd<=0)bag.splice(i,1);saveBag();drawSacola();renderFixos()}
-function enviar(){
+async function enviar(){
   const g=id=>document.getElementById(id);let ok=true;
   const er=(id,m)=>{g(id).textContent=m;if(m)ok=false};
   er('e_nome',ck.nome.trim().length<2?'Digite seu nome':'');
@@ -385,8 +386,18 @@ function enviar(){
   limparBag();if(!bag.length){toast('As peças acabaram de ser vendidas');drawSacola();return}
   const tot=bag.reduce((a,b)=>a+b.preco*b.qtd,0), now=new Date();
   const ped={id:uid(),data:hoje(),hora:now.toTimeString().slice(0,5),nome:ck.nome.trim(),tel:ck.tel.trim(),entrega:ck.entrega,endereco:ck.entrega==='entregar'?ck.endereco.trim():'',pag:ck.pag,status:'novo',itens:bag.map(b=>({...b})),total:tot};
-  // na versão de teste o pedido também aparece no app da Joseane (mesmo aparelho)
-  try{load();S.pedidos.push(ped);save()}catch(e){}
+  let registrado=false;
+  if(online){
+    const bt=g('btEnviar');bt.disabled=true;bt.textContent='Enviando…';
+    try{
+      const r=await rpcLoja('fazer_pedido',{p_loja:NUVEM.loja,p:ped});
+      if(r.erro){
+        if(r.erro==='sem_estoque'){await atualizarVitrine().catch(()=>{});tudo();etapa='sacola';drawSacola();toast((r.desc||'Uma peça')+' tam. '+(r.tam||'')+' acabou de ser vendida');return}
+        if(r.erro==='dados_invalidos'){drawSacola();g('e_tel').textContent='Confira o nome, o WhatsApp e o endereço';return}
+      }else registrado=true;
+    }catch(e){} // sem resposta do banco: o pedido segue só pelo WhatsApp
+  }else{try{load();S.pedidos.push(ped);save()}catch(e){}} // antes de ligar a nuvem: aparece no sistema deste mesmo aparelho
+  window._registrado=registrado;
   try{localStorage.setItem('euforia_cliente',JSON.stringify(ck))}catch(e){}
   const txt=`Olá, ${C().dona}! Quero fazer este pedido na ${C().loja}:\n\n`+
     bag.map(b=>`• ${b.desc} — ${b.cor} — Tam. ${b.tam}${b.qtd>1?' — '+b.qtd+' peças':''} — ${brl(b.preco*b.qtd)}`).join('\n')+
@@ -395,11 +406,33 @@ function enviar(){
   bag=[];saveBag();etapa='ok';drawSacola();renderFixos();
 }
 
+/* ===== vitrine ao vivo (banco) ===== */
+const VK='euforia_vitrine';let online=false;
+async function rpcLoja(f,corpo,ms=9000){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(NUVEM.url+'/rest/v1/rpc/'+f,{method:'POST',signal:c.signal,headers:{apikey:NUVEM.chave,'Content-Type':'application/json'},body:JSON.stringify(corpo)});if(!r.ok)throw new Error(r.status);return await r.json()}
+  finally{clearTimeout(t)}
+}
+/* Usa só o que o banco publica. Não toca nos dados do sistema guardados neste aparelho. */
+function usarVitrine(v){
+  online=true;S={config:Object.assign({loja:'',dona:'',whats:'',instagram:'',cidade:'',entrega:'',parcelas:1},v.config),prefixos:v.prefixos,pecas:v.pecas.map(p=>({...p,entrada:p.entrada||'',site:true})),clientes:[],vendas:[],conds:[],pagtos:[],despesas:[],pedidos:[]};
+  Object.keys(FOTOS).forEach(k=>delete FOTOS[k]);Object.assign(FOTOS,v.fotos);
+}
+async function atualizarVitrine(){const v=await rpcLoja('vitrine',{p_loja:NUVEM.loja});if(v.ativa){const j=JSON.stringify(v);let igual=false;try{igual=online&&localStorage.getItem(VK)===j;localStorage.setItem(VK,j)}catch(e){}if(!igual)usarVitrine(v);return !igual}return null}
+
 /* ===== início ===== */
 function tudo(){renderFixos();renderGrade()}
-load();tudo();
-FotoDB.carregar().then(tudo);
-addEventListener('storage',e=>{if(e.key===KEY){load();renderFixos();renderLista()}});
+async function iniciar(){
+  let guardada=null;try{guardada=JSON.parse(localStorage.getItem(VK)||'null')}catch(e){}
+  if(guardada){usarVitrine(guardada);tudo()}
+  else document.getElementById('hero').innerHTML='<p class="lead" role="status">Carregando as peças…</p>';
+  try{const r=await atualizarVitrine();
+    if(r===null){online=false;try{localStorage.removeItem(VK)}catch(e){}load();tudo();FotoDB.carregar().then(tudo)}else tudo()}
+  catch(e){if(!guardada)document.getElementById('hero').innerHTML='<div><h1>Não consegui carregar as peças</h1><p class="lead">Confira a sua internet e tente de novo.</p><button class="btn" onclick="location.reload()">Tentar de novo</button></div>'}
+}
+iniciar();
+setInterval(()=>{if(online&&!document.hidden&&!document.querySelector('.panel.on'))atualizarVitrine().then(m=>{if(m){renderFixos();renderLista()}}).catch(()=>{})},60000);
+addEventListener('storage',e=>{if(!online&&S&&e.key===KEY){load();renderFixos();renderLista()}});
 </script>
 </body>
 </html>

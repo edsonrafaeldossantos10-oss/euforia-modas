@@ -1,8 +1,10 @@
 /* =========================================================
-   Euforia Modas — base comum do app (index.html) e da loja (loja.html)
+   Euforia Modas — base comum do app (app.html) e da loja (index.html)
    Desenvolvido por Edson Santos
    ========================================================= */
 const KEY = 'euforia_sistema_v2';
+/* Banco da loja. A chave é a pública: quem protege os dados são as regras do banco (docs/seguranca/ACESSO.md) */
+const NUVEM = { url: 'https://gaefdwykvouiucxrfaqk.supabase.co', chave: 'sb_publishable_k5c-y1PeRnKHPQ17y2Csvw_qHqrmqqB', loja: 'euforia' };
 
 const hoje = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
@@ -126,7 +128,7 @@ const fotoKey = p => norm(p.desc) + '|' + norm(p.cor);
 const modeloKey = p => fotoKey(p) + '|' + (p.preco || 0);
 function midia(p, cls = '') {
   const f = FOTOS[fotoKey(p)];
-  return f ? `<img class="${cls}" src="${f}" alt="${esc(p.desc)} ${esc(p.cor)}" loading="lazy" decoding="async">` : arte(p.pref, p.cor);
+  return f ? `<img class="${cls}" src="${esc(f)}" alt="${esc(p.desc)} ${esc(p.cor)}" loading="lazy" decoding="async">` : arte(p.pref, p.cor);
 }
 
 /* Catálogo da loja: agrupa peças por modelo, cor e preço */

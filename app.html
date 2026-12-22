@@ -31,6 +31,7 @@
   --sans:"Montserrat Variable",Montserrat,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --sab:env(safe-area-inset-bottom,0px); --sat:env(safe-area-inset-top,0px);
 }
+html,body{overflow-x:clip}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
 body{font-family:var(--sans);background:var(--bege);color:var(--ink);font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100dvh}
@@ -169,6 +170,8 @@ body.gate #gate{display:flex;min-height:100dvh;align-items:center;justify-conten
 .gs{color:var(--muted);font-size:14px;margin:0 0 20px}
 .gerr{color:var(--bad);font-size:13.5px;min-height:20px;margin:8px 0 12px}
 .gbox .btn{width:100%;min-height:52px}
+#nvChip{position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:40;background:#7A4B00;color:#fff;border:0;border-radius:999px;padding:0 16px;min-height:44px;font:600 13px/1 inherit;font-family:inherit;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}
+body.gate #nvChip{display:none}
 .glink{background:none;border:0;color:var(--vinho);font-weight:600;font-size:14px;margin-top:16px;cursor:pointer;width:100%;min-height:44px}
 .seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bege);border-radius:12px;padding:4px;margin-bottom:18px}
 .seg button{border:0;background:none;border-radius:9px;min-height:42px;font-weight:600;font-size:14px;cursor:pointer;color:var(--muted)}
@@ -217,6 +220,7 @@ body.gate #gate{display:flex;min-height:100dvh;align-items:center;justify-conten
 <div id="printArea"></div>
 <div id="gate"></div>
 <script src="comum.js"></script>
+<script src="nuvem.js"></script>
 <script>
 /* ================= HELPERS ================= */
 const peca=c=>S.pecas.find(p=>p.cod===String(c).trim().toUpperCase());
@@ -731,19 +735,20 @@ R.config=()=>`
       <div class="row mt"><div><label for="cf_par">Cartão em até (vezes)</label><input id="cf_par" type="number" inputmode="numeric" min="1" max="12" value="${S.config.parcelas}" onchange="S.config.parcelas=Math.max(1,+this.value||1);save()"></div>
       <div><label for="cf_min">Avisar estoque baixo com até</label><input id="cf_min" type="number" inputmode="numeric" min="0" value="${S.config.estoqueMin}" onchange="S.config.estoqueMin=+this.value||0;save()"></div></div>
     </div>
+    ${cartaoNuvem()}
     <div class="card"><h3>${I('lock',15)} Acesso e senhas</h3>
       <p class="small muted" style="margin-top:0">Só você entra com a senha. A vendedora entra com um PIN e não vê caixa, fichas, custos nem estes ajustes. O app bloqueia depois de 20 minutos parado.</p>
       <div class="row"><button class="btn ghost auto" onclick="trocarSenha()">Trocar minha senha</button><button class="btn ghost auto" onclick="pinVend()">${ACC&&ACC.pin?'Trocar PIN da vendedora':'Criar PIN da vendedora'}</button>${ACC&&ACC.pin?`<button class="btn red auto" onclick="confirmar('Tirar o acesso da vendedora?',()=>{ACC.pin='';saveAcc();render();toast('Acesso da vendedora removido')},'Tirar acesso')">Tirar acesso da vendedora</button>`:''}</div>
       <div class="row mt"><button class="btn ghost auto" onclick="novoCodigo()">Gerar novo código de recuperação</button><button class="btn auto" onclick="sair()">${I('logout',17)} Sair</button></div>
     </div>
     <div class="card"><h3>Cópia de segurança</h3>
-      <p class="small muted" style="margin-top:0">Nesta versão de teste os dados ficam guardados neste aparelho. Baixe uma cópia toda semana. As fotos vão junto na cópia.</p>
+      <p class="small muted" style="margin-top:0">${Nuvem.ligada?'Os dados já ficam na nuvem. Mesmo assim, baixe uma cópia por mês e guarde fora do celular.':'Hoje os dados ficam só neste aparelho. Baixe uma cópia toda semana. As fotos vão junto na cópia.'}</p>
       <div class="row"><button class="btn ghost auto" onclick="exportar()">${I('download',17)} Baixar cópia</button><label class="btn ghost auto filebtn" style="margin:0;color:var(--ink);font-size:14.5px">${I('upload',17)} Restaurar cópia<input type="file" accept=".json,application/json" onchange="importar(this.files[0])"></label></div>
       <h3 class="mt">Instalar no iPhone</h3>
       <p class="small muted" style="margin-top:0">No Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>. Use sempre pelo ícone: o iPhone guarda os dados do ícone separados do Safari.</p>
       <h3 class="mt">Zerar</h3>
-      <div class="row"><button class="btn red auto" onclick="confirmar('Apagar tudo e voltar aos dados de exemplo?',()=>{S=seed();save();cart=[];eSel.clear();nav('inicio');toast('Dados de exemplo restaurados')},'Apagar tudo')">Voltar aos dados de exemplo</button>
-      <button class="btn red auto" onclick="confirmar('Começar com a loja vazia (sem peças, vendas e clientes)? Baixe uma cópia antes.',()=>{const p=S.prefixos,c=S.config;S={config:c,prefixos:p,pecas:[],clientes:[],vendas:[],conds:[],pagtos:[],despesas:[],pedidos:[]};save();nav('inicio');toast('Loja zerada')},'Começar do zero')">Começar do zero</button></div>
+      <div class="row">${Nuvem.ligada?'':`<button class="btn red auto" onclick="confirmar('Apagar tudo e voltar aos dados de exemplo?',()=>{S=seed();save();cart=[];eSel.clear();nav('inicio');toast('Dados de exemplo restaurados')},'Apagar tudo')">Voltar aos dados de exemplo</button>`}
+      <button class="btn red auto" onclick="confirmar('Começar com a loja vazia (sem peças, vendas e clientes)? Baixe uma cópia antes.',()=>{const p=S.prefixos,c=S.config;Nuvem.marcarExclusao();S={config:c,prefixos:p,pecas:[],clientes:[],vendas:[],conds:[],pagtos:[],despesas:[],pedidos:[]};save();nav('inicio');toast('Loja zerada')},'Começar do zero')">Começar do zero</button></div>
     </div>
     <div class="card" style="grid-column:1/-1"><h3>Letras dos códigos</h3>
       <p class="small muted" style="margin-top:0">Do jeito do caderno: a letra diz a categoria e o número segue a sequência (C01, C02… SH34, SH35…).</p>
@@ -758,7 +763,7 @@ async function exportar(){
   try{const f=new File([b],nome,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:nome});return}}catch(e){if(e&&e.name==='AbortError')return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nome;document.body.appendChild(a);a.click();a.remove();toast('Cópia baixada');
 }
-function importar(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.pecas)throw 0;const fo=d._fotos||{};delete d._fotos;S=d;migrar();Object.entries(fo).forEach(([k,v])=>FotoDB.salvar(k,v));save();nav('inicio');toast('Cópia restaurada')}catch(e){toast('Arquivo inválido')}};r.readAsText(f)}
+function importar(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.pecas)throw 0;const fo=d._fotos||{};delete d._fotos;S=d;migrar();Object.entries(fo).forEach(([k,v])=>FotoDB.salvar(k,v));Nuvem.marcarExclusao();save();nav('inicio');toast('Cópia restaurada')}catch(e){toast('Arquivo inválido')}};r.readAsText(f)}
 
 /* ================= ACESSO (senha da Joseane e PIN da vendedora) ================= */
 const AK='euforia_acesso_v1', SK='euforia_sessao', LOCK_MS=20*60*1000;
@@ -779,11 +784,25 @@ function gate(){
   document.body.classList.add('gate');closeModal();
   const g=document.getElementById('gate'), n=(S.config.loja||'Loja').split(' ');
   let h=`<div class="gbox"><div class="gbrand"><div class="n">${esc(n[0])}</div><div class="s">${esc(n.slice(1).join(' ')||'Loja')} · Sistema</div></div>`;
-  if(!ACC){
+  if(gEtapa==='nuvem'){
+    h+=`<h2>Entrar com e-mail</h2><p class="gs">Use o e-mail e a senha da sua conta da loja. Na primeira vez da vendedora, crie uma senha aqui e digite o código do convite.</p>
+    <label for="g_em">E-mail</label><input id="g_em" type="email" autocomplete="username" autocapitalize="none" value="${esc(gEmail)}">
+    <label for="g1" style="margin-top:14px">Senha</label><input id="g1" type="password" autocomplete="current-password">
+    <label for="g_cv" style="margin-top:14px">Código do convite (só na primeira vez)</label><input id="g_cv" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX-XXXX" value="${esc(gConvite)}">
+    <div class="gerr" role="alert">${esc(gErr)}</div><button class="btn" id="g_ir" onclick="entrarNuvem()">Entrar</button>
+    <button class="glink" onclick="esqueciNuvem(document.getElementById('g_em').value)">Esqueci a senha</button>
+    <button class="glink" style="margin-top:0" onclick="gEtapa='login';gErr='';gate()">Voltar</button>`;
+  }else if(gEtapa==='novasenha'){
+    h+=`<h2>Criar nova senha</h2><p class="gs">Ela passa a valer para a nuvem e para entrar neste aparelho.</p>
+    <label for="g1">Nova senha</label><input id="g1" type="password" autocomplete="new-password">
+    <label for="g2" style="margin-top:14px">Repita a nova senha</label><input id="g2" type="password" autocomplete="new-password">
+    <div class="gerr" role="alert">${esc(gErr)}</div><button class="btn" id="g_ir" onclick="salvarNovaSenha()">Salvar nova senha</button>`;
+  }else if(!ACC){
     h+=`<h2>Crie a sua senha</h2><p class="gs">Só você vai entrar no sistema da loja. Use pelo menos 6 letras ou números.</p>
     <label for="g1">Nova senha</label><input id="g1" type="password" autocomplete="new-password">
     <label for="g2" style="margin-top:14px">Repita a senha</label><input id="g2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')criarSenha()">
-    <div class="gerr" role="alert">${esc(gErr)}</div><button class="btn" onclick="criarSenha()">${I('lock',18)} Criar senha e entrar</button>`;
+    <div class="gerr" role="alert">${esc(gErr)}</div><button class="btn" onclick="criarSenha()">${I('lock',18)} Criar senha e entrar</button>
+    <button class="glink" onclick="gEtapa='nuvem';gErr='';gate()">Já uso em outro aparelho ou recebi um convite</button>`;
   }else if(gEtapa==='codigo'){
     h+=`<h2>Anote este código</h2><p class="gs">Se um dia esquecer a senha, é com ele que você cria uma nova. Tire um print ou anote no caderno.</p>
     <div class="gcode">${gCodigo}</div><button class="btn" onclick="gCodigo='';gEtapa='login';papel='dona';tocar();abrirApp()">Anotei, entrar</button>`;
@@ -796,10 +815,10 @@ function gate(){
     <button class="glink" onclick="gEtapa='login';gErr='';gate()">Voltar</button>`;
   }else{
     const v=gTipo==='vend'&&ACC.pin;
-    h+=`${ACC.pin?`<div class="seg"><button class="${!v?'on':''}" onclick="gTipo='dona';gErr='';gate()">${esc(S.config.dona||'Dona')}</button><button class="${v?'on':''}" onclick="gTipo='vend';gErr='';gate()">Vendedora</button></div>`:`<h2>Entrar</h2><p class="gs">Olá, ${esc(S.config.dona||'')}! Digite a sua senha.</p>`}
+    h+=`${ACC.pin?`<div class="seg"><button class="${!v?'on':''}" onclick="gTipo='dona';gErr='';gate()">${esc(S.config.dona||'Dona')}</button><button class="${v?'on':''}" onclick="gTipo='vend';gErr='';gate()">Vendedora</button></div>`:`<h2>Entrar</h2><p class="gs">Olá${ACC.papel==='vend'?'':', '+esc(S.config.dona||'')}! Digite a sua senha.</p>`}
     <label for="g1">${v?'PIN da vendedora':'Senha'}</label><input id="g1" type="password" ${v?'inputmode="numeric"':''} autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()">
     <div class="gerr" role="alert">${esc(gErr)}</div><button class="btn" onclick="entrar()">Entrar</button>
-    ${v?'':`<button class="glink" onclick="gEtapa='recuperar';gErr='';gate()">Esqueci a senha</button>`}`;
+    ${v?'':`<button class="glink" onclick="gEtapa=ACC.papel?'nuvem':'recuperar';gErr='';gate()">Esqueci a senha</button>`}`;
   }
   g.innerHTML=h+'</div>';
   if(matchMedia('(min-width:901px)').matches)setTimeout(()=>g.querySelector('input')?.focus(),50);
@@ -816,7 +835,7 @@ async function entrar(){
   if(Date.now()<gAte){gErr='Muitas tentativas. Espere 30 segundos.';return gate()}
   const t=document.getElementById('g1').value, v=gTipo==='vend'&&ACC.pin, hh=await hsh(t,ACC.sal);
   if(hh!==(v?ACC.pin:ACC.senha)){gTent++;if(gTent>=5){gAte=Date.now()+30000;gTent=0}gErr=v?'PIN incorreto':'Senha incorreta';gate();return}
-  gTent=0;gErr='';papel=v?'vend':'dona';tocar();abrirApp();
+  gTent=0;gErr='';papel=v?'vend':(ACC.papel||'dona');tocar();abrirApp();Nuvem.iniciar();
 }
 async function recuperar(){
   const c=document.getElementById('g0').value, a=document.getElementById('g1').value, b=document.getElementById('g2').value;
@@ -835,6 +854,7 @@ async function salvarTroca(){const g=i=>document.getElementById(i).value;
   if(await hsh(g('ts0'),ACC.sal)!==ACC.senha){toast('Senha atual incorreta');return}
   if(g('ts1').length<6){toast('A nova senha precisa ter 6 caracteres ou mais');return}
   if(g('ts1')!==g('ts2')){toast('As duas senhas não são iguais');return}
+  if(Nuvem.ligada){try{await Nuvem.trocarSenha(g('ts1'))}catch(e){if(e.message!=='same_password'){toast(Nuvem.msg(e));return}}}
   ACC.senha=await hsh(g('ts1'),ACC.sal);saveAcc();closeModal();toast('Senha trocada')}
 function pinVend(){modal(`<h2>PIN da vendedora</h2><p class="small muted">De 4 a 6 números. Com ele a vendedora vende, cadastra peças, cuida do condicional e dos pedidos, sem ver caixa, fichas, custos e ajustes.</p>
   <label for="pv1">Novo PIN</label><input id="pv1" type="password" inputmode="numeric" maxlength="6"><label for="pv2" class="mt">Repita o PIN</label><input id="pv2" type="password" inputmode="numeric" maxlength="6">
@@ -846,9 +866,102 @@ async function salvarPin(){const a=document.getElementById('pv1').value,b=docume
 async function novoCodigo(){const cod=novoCod();ACC.rec=await hsh(normCod(cod),ACC.sal);saveAcc();
   modal(`<h2>Novo código de recuperação</h2><p class="small muted">O código antigo deixou de valer. Anote este:</p><div class="gcode">${cod}</div><div class="acts"><button class="btn" onclick="closeModal()">Anotei</button></div>`)}
 
+/* ================= NUVEM (banco de dados da loja) ================= */
+let gEmail='',gConvite='',nvEquipe=null;
+const haQuanto=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?'agora há pouco':m<60?'há '+m+' min':'às '+new Date(t).toTimeString().slice(0,5)};
+function cartaoNuvem(){
+  if(!Nuvem.ligada)return `<div class="card"><h3>${I('upload',15)} Guardar na nuvem</h3>
+    <p class="small muted" style="margin-top:0">Com a nuvem ligada, suas clientes veem o estoque de verdade, os pedidos do site chegam aqui, e trocar ou perder o celular não apaga nada.</p>
+    <button class="btn auto" onclick="ligarNuvem()">Ligar a nuvem</button></div>`;
+  const n=Nuvem.info, T={ok:`<span class="pos">Tudo salvo ${haQuanto(n.quando)}</span>`,enviando:'Sincronizando…',aguardando:'Sincronizando…',
+    offline:`<span class="neg">Sem internet.</span> ${n.pendentes?n.pendentes+' alteração(ões) guardada(s) aqui, vão sozinhas quando a internet voltar.':'O sistema continua funcionando.'}`,
+    vencida:'<span class="neg">Sua entrada venceu.</span> Digite a senha para voltar a sincronizar.',
+    exclusao:'<span class="neg">Muita coisa foi apagada neste aparelho.</span> Parei para confirmar com você antes de apagar da nuvem.',
+    erro:`<span class="neg">A nuvem não respondeu.</span> Vou tentar de novo sozinho; nada foi perdido.${/^formato/.test(n.detalhe)?' Um registro está com dado inválido: '+esc(n.detalhe.slice(17))+'.':''}`}[n.estado]||'';
+  if(!nvEquipe){nvEquipe=[];Nuvem.equipe().then(l=>{nvEquipe=l;if(l.length&&view==='config')render()}).catch(()=>{nvEquipe=null})}
+  return `<div class="card"><h3>${I('check',15)} Nuvem</h3><p style="margin-top:0">${T}</p><p class="small muted">Conta: ${esc(Nuvem.email)}</p>
+    <div class="row">${n.estado==='vencida'?`<button class="btn auto" onclick="reentrarNuvem()">Entrar de novo</button>`:n.estado==='exclusao'?`<button class="btn auto" onclick="Nuvem.desfazerExclusao().then(()=>render())">Trazer tudo de volta</button><button class="btn red auto" onclick="confirmar('Apagar também da nuvem? Isso vale para todos os aparelhos.',()=>Nuvem.permitirExclusao().then(()=>render()),'Apagar da nuvem')">Apagar da nuvem</button>`:`<button class="btn ghost auto" onclick="Nuvem.sincronizar().then(()=>render())">Sincronizar agora</button>`}
+    <button class="btn ghost auto" onclick="convidar()">Convidar vendedora</button></div>
+    ${(nvEquipe||[]).map(m=>`<div class="li"><span>${esc(m.nome)}<br><span class="small muted">Vendedora, no celular dela</span></span><button class="btn red sm auto" onclick="tirarVend('${esc(m.usuario)}')">Tirar acesso</button></div>`).join('')}
+    <button class="glink" style="text-align:left" onclick="confirmar('Desligar a nuvem neste aparelho? Os dados continuam na nuvem e também aqui, mas param de se atualizar.',async()=>{await Nuvem.sairDaNuvem();render()},'Desligar')">Desligar neste aparelho</button></div>`;
+}
+function ocupado(id,on,tx){const b=document.getElementById(id);if(b){b.disabled=on;if(tx)b.textContent=tx}}
+function ligarNuvem(msgErro=''){
+  modal(`<h2>Ligar a nuvem</h2><p class="small muted">Use um e-mail seu, que você abra no celular. A senha é a mesma que você já usa para entrar no sistema.</p>
+  <label for="nv_em">Seu e-mail</label><input id="nv_em" type="email" autocomplete="username" autocapitalize="none" value="${esc(gEmail)}">
+  <label for="nv_se" class="mt">Sua senha do sistema</label><input id="nv_se" type="password" autocomplete="current-password">
+  <label for="nv_co" class="mt">Código de ativação</label><input id="nv_co" autocapitalize="characters" autocomplete="off" placeholder="XXXX-XXXX-XXXX" value="${esc(gConvite)}">
+  <p class="small muted">O código foi entregue pelo Edson. Ele só é pedido na primeira vez.</p>
+  <div class="gerr" role="alert" id="nv_er">${esc(msgErro)}</div>
+  <div class="acts"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" id="nv_ir" onclick="ligarNuvem2()">Continuar</button></div>`);
+}
+async function ligarNuvem2(){
+  const g=i=>document.getElementById(i), er=t=>{const x=g('nv_er');if(x)x.textContent=t;ocupado('nv_ir',false,'Continuar')};
+  const em=g('nv_em').value.trim().toLowerCase(), se=g('nv_se').value;gEmail=em;gConvite=g('nv_co').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(em))return er('Confira o e-mail');
+  if(await hsh(se,ACC.sal)!==ACC.senha)return er('Essa não é a senha que você usa neste sistema');
+  ocupado('nv_ir',true,'Ligando…');er('');ocupado('nv_ir',true,'Ligando…');
+  try{
+    if(await Nuvem.conta(em,se,true)==='confirmar')return er('Enviamos um e-mail para '+em+'. Abra, toque no link de confirmação, volte aqui e toque em Continuar.');
+    await Nuvem.vincular(gConvite);
+    if(await Nuvem.temDados())modal(`<h2>Sua loja já está na nuvem</h2><p>Vou trazer os dados da nuvem para este aparelho. O que está só aqui será substituído.</p><div class="acts"><button class="btn ghost" onclick="Nuvem.desligar();closeModal()">Cancelar</button><button class="btn" id="nv_ok" onclick="comecarNuvem('baixar')">Trazer os dados</button></div>`);
+    else{const ex=S.clientes.some(c=>/\(exemplo\)/.test(c.nome));modal(`<h2>O que vai para a nuvem?</h2><p>${ex?'Este aparelho ainda tem os <b>dados de exemplo</b> (clientes, vendas e peças inventadas). Se você já cadastrou peças suas, apague os exemplos antes de enviar.':'Este aparelho tem '+S.pecas.length+' peças e '+S.clientes.length+' clientes.'}</p>
+      <div class="acts" style="flex-direction:column"><button class="btn ${ex?'':'ghost'}" id="nv_ok" onclick="comecarNuvem('vazio')">Começar com a loja vazia</button><button class="btn ${ex?'ghost':''}" onclick="comecarNuvem('enviar')">Enviar o que está neste aparelho</button><button class="glink" onclick="Nuvem.desligar();closeModal()">Cancelar</button></div>`)}
+  }catch(e){if(e.message==='invalid_credentials')er('Esse e-mail já tem conta com outra senha. Use a senha dessa conta ou outro e-mail.');else er(Nuvem.msg(e))}
+}
+async function comecarNuvem(modo){
+  modal(`<h2>Só um instante</h2><p>Estou sincronizando. Não feche esta tela.</p>`);
+  const ok=await Nuvem.primeiraVez(modo);closeModal();nvEquipe=null;nav('inicio');
+  toast(ok?'Nuvem ligada':'A nuvem foi ligada, mas ainda falta sincronizar');
+}
+function reentrarNuvem(){modal(`<h2>Entrar de novo</h2><p class="small muted">${esc(Nuvem.email)}</p><label for="nv_se">Senha</label><input id="nv_se" type="password" autocomplete="current-password"><div class="gerr" role="alert" id="nv_er"></div>
+  <div class="acts"><button class="btn ghost" onclick="closeModal()">Cancelar</button><button class="btn" onclick="Nuvem.reentrar(document.getElementById('nv_se').value).then(()=>{closeModal();render()}).catch(e=>document.getElementById('nv_er').textContent=Nuvem.msg(e))">Entrar</button></div>`)}
+async function convidar(){
+  try{const c=await Nuvem.convite(), u=linkLoja()+'app.html', t=`Convite para o sistema da ${S.config.loja}\n1. Abra ${u}\n2. Toque em "Já uso em outro aparelho ou recebi um convite"\n3. Digite seu e-mail, crie uma senha e use o código ${c}\nO código vale por 2 dias.`;
+    modal(`<h2>Convite da vendedora</h2><p class="small muted">Ela entra pelo celular dela, com a própria senha. Não vê caixa, fichas, custos nem ajustes. O código vale 2 dias e serve uma vez só.</p><div class="gcode">${esc(c)}</div><div class="acts"><button class="btn ghost" onclick="closeModal()">Fechar</button><a class="btn" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">${I('chat',17)} Enviar no WhatsApp</a></div>`)
+  }catch(e){toast(Nuvem.msg(e))}
+}
+function tirarVend(u){confirmar('Tirar o acesso dela? Os dados da loja somem do celular dela assim que ele se conectar.',async()=>{try{await Nuvem.remover(u);nvEquipe=null;render();toast('Acesso retirado')}catch(e){toast(Nuvem.msg(e))}},'Tirar acesso')}
+/* Aparelho novo: entra com e-mail e baixa a loja */
+async function entrarNuvem(){
+  const em=document.getElementById('g_em').value.trim().toLowerCase(), se=document.getElementById('g1').value;gEmail=em;gConvite=document.getElementById('g_cv').value.trim();
+  const er=t=>{gErr=t;gate()};
+  if(!/^\S+@\S+\.\S+$/.test(em))return er('Confira o e-mail');if(se.length<6)return er('A senha tem pelo menos 6 caracteres');
+  ocupado('g_ir',true,'Entrando…');
+  try{
+    if(await Nuvem.conta(em,se,!!gConvite)==='confirmar')return er('Enviamos um e-mail para '+em+'. Toque no link de confirmação, volte aqui e entre de novo com o mesmo código.');
+    const p=await Nuvem.vincular(gConvite);
+    if(p==='dona'&&!await Nuvem.temDados()){Nuvem.desligar();return er('Esta loja ainda não foi enviada para a nuvem. Ligue primeiro no aparelho principal, em Ajustes.')}
+    await criarAcessoLocal(se,p);
+    if(!await Nuvem.primeiraVez('baixar'))toast('Ainda estou baixando os dados. Confira a internet.');
+    gErr='';gEtapa='login';gConvite='';papel=p;tocar();abrirApp();
+  }catch(e){er(Nuvem.msg(e))}
+}
+async function criarAcessoLocal(se,p){const sal=uid()+uid();ACC={sal,senha:await hsh(se,sal),pin:'',rec:'',papel:p};saveAcc()}
+async function esqueciNuvem(em){em=String(em||'').trim().toLowerCase();gEmail=em;if(!/^\S+@\S+\.\S+$/.test(em)){gErr='Digite o seu e-mail primeiro';return gate()}
+  try{await Nuvem.esqueci(em);gErr='Se houver uma conta com esse e-mail, chegará um link para criar a nova senha.'}catch(e){gErr=Nuvem.msg(e)}gate()}
+/* Links que chegam por e-mail (confirmar conta, criar nova senha) */
+function voltaDoEmail(){
+  const h=new URLSearchParams(location.hash.slice(1)), tp=h.get('type');if(!tp&&!h.get('error_code'))return;
+  history.replaceState(null,'',location.pathname);
+  if(h.get('error_code')){gErr='Esse link já venceu ou já foi usado. Peça outro.';if(!papel)gate();return}
+  if(tp==='recovery'){papel=null;gEtapa='novasenha';gErr='';window._rec=[h.get('access_token'),h.get('refresh_token')];gate();return}
+  if(tp==='signup'){if(papel)toast('E-mail confirmado');else{gErr='E-mail confirmado. Pode continuar.';gate()}}
+}
+async function salvarNovaSenha(){
+  const a=document.getElementById('g1').value,b=document.getElementById('g2').value;
+  if(a.length<6){gErr='A senha precisa ter pelo menos 6 caracteres';return gate()}if(a!==b){gErr='As duas senhas não são iguais';return gate()}
+  ocupado('g_ir',true,'Salvando…');
+  try{const era=Nuvem.ligada;await Nuvem.sessaoDoLink(...window._rec);await Nuvem.trocarSenha(a);const p=await Nuvem.vincular('');window._rec=null;
+    if(ACC&&era){ACC.senha=await hsh(a,ACC.sal);saveAcc()}else await criarAcessoLocal(a,p);
+    if(era)Nuvem.iniciar();else await Nuvem.primeiraVez('baixar');
+    gEtapa='login';gErr='';papel=p;tocar();abrirApp();
+  }catch(e){gErr=Nuvem.msg(e);gate()}
+}
+
 /* ================= START ================= */
 load();render();
-FotoDB.carregar().then(()=>render());
+FotoDB.carregar().then(()=>{render();voltaDoEmail();Nuvem.iniciar()});
 addEventListener('storage',e=>{if(e.key===KEY&&papel){load();render()}});
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window.self){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 </script>
